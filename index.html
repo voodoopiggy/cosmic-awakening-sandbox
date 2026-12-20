@@ -98,7 +98,8 @@ const objects=[];const explosions=[];
 function resize(){dpr=Math.min(devicePixelRatio||1,(innerWidth<700?1.35:1.75));w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
 function make(name,x,y,r,kind='Planet'){const o={name,x,y,r,kind,color:palette[name]||'#8a9ab4',mode:'realistic',awake:false,face:'awake',phase:Math.random()*6};objects.push(o);return o}
 
-let stars=[];for(let i=0;i<500;i++)stars.push({x:Math.random()*2400-1200,y:Math.random()*1800-900,r:Math.random()*1.35+.25,a:Math.random()*.55+.18});
+// A much larger star field so stars remain visible as the camera pans and zooms.
+let stars=[];for(let i=0;i<10000;i++)stars.push({x:Math.random()*20000-10000,y:Math.random()*15000-7500,r:Math.random()*1.35+.25,a:Math.random()*.55+.18});
 function screen(x,y){return{x:w/2+(x-camX)*scale,y:h/2+(y-camY)*scale}}
 function world(x,y){return{x:(x-w/2)/scale+camX,y:(y-h/2)/scale+camY}}
 function rounded(x,y,ww,hh,r){ctx.beginPath();ctx.roundRect(x,y,ww,hh,r)}
