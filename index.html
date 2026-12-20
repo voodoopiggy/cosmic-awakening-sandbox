@@ -345,12 +345,12 @@ function activateBlackHole(hole){
  const victims=objects.filter(o=>o!==hole);if(!victims.length){document.getElementById('status').textContent='NO OTHER OBJECTS TO ABSORB';return;}
  hole.absorbing=true;moveMode=false;resizeMode=false;swallowMode=false;
  document.getElementById('activateBlackHole').disabled=true;document.getElementById('activateBlackHole').textContent='◉ Absorbing objects…';
- const animation={hole,victims:victims.map(o=>({o,x:o.x,y:o.y,r:o.r,opacity:o.opacity===undefined?1:o.opacity}))};blackHoleAnimations.push(animation);
+ const animation={hole,baseRadius:hole.r,victims:victims.map(o=>({o,x:o.x,y:o.y,r:o.r,opacity:o.opacity===undefined?1:o.opacity}))};blackHoleAnimations.push(animation);
  document.getElementById('status').textContent='BLACK HOLE ACTIVE · ABSORBING '+victims.length+' OBJECTS';
  const started=performance.now(),duration=2600,ease=t=>1-Math.pow(1-t,3);
  function frame(now){const t=Math.min(1,(now-started)/duration),e=ease(t);
   animation.victims.forEach(v=>{v.o.x=v.x+(hole.x-v.x)*e;v.o.y=v.y+(hole.y-v.y)*e;v.o.r=Math.max(.4,v.r*(1-.97*e));v.o.opacity=v.opacity*(1-e);});
-  hole.r=hole.r*(1+.0009);draw();
+  hole.r=animation.baseRadius*(1+.035*Math.sin(Math.PI*t));draw();
   if(t<1){requestAnimationFrame(frame);return;}
   animation.victims.forEach(v=>{const i=objects.indexOf(v.o);if(i>=0)objects.splice(i,1);});
   const ai=blackHoleAnimations.indexOf(animation);if(ai>=0)blackHoleAnimations.splice(ai,1);
