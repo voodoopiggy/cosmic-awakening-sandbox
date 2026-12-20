@@ -39,7 +39,7 @@
 <canvas id="space"></canvas>
 <div class="top"><div class="brand">COSMIC AWAKENING<small>2D SANDBOX · STAGE 1</small></div><div class="status" id="status">UNIVERSE READY</div></div>
 <div class="hint">Drag to move around · Scroll or pinch to zoom · Tap an object to select</div>
-<div class="panel" id="panel"><button class="close" id="close">×</button><div class="eyebrow">Object controls</div><h2 id="objectName">No object selected</h2><div class="section">AWAKENING</div><div class="grid"><button class="tile" id="awaken">☀ Awaken</button><button class="tile selected" id="sleep">☾ Sleep</button></div><div class="section">MOVEMENT</div><div class="grid"><button class="tile" id="moveObject">↗ Move object</button><button class="tile" id="resizeObject">↔ Resize object</button></div><div class="section">INTERACTION</div><div class="grid"><button class="tile" id="swallowObject">◉ Swallow smaller object</button><button class="tile" id="explodeObject">✹ Explode object</button></div><div class="section">OBJECT MANAGEMENT</div><div class="grid"><button class="tile" id="pluckObject">✋ Pluck object</button><button class="tile" id="deleteObject">✕ Delete object</button></div><div class="section">LOOK DIRECTION</div><div class="grid"><button class="tile selected" data-direction="forward">Forward</button><button class="tile" data-direction="left">Look Left</button><button class="tile" data-direction="right">Look Right</button></div><div class="section">EXPRESSIONS</div><div class="grid"><button class="tile selected" data-expression="awake">Awake</button><button class="tile" data-expression="neutral">Neutral</button><button class="tile" data-expression="frown">Frown</button><button class="tile" data-expression="dead">Dead</button><button class="tile" data-expression="angry">Angry</button></div><div class="section">APPEARANCE</div><div class="grid"><button class="tile selected" id="realistic">Realistic</button><button class="tile" id="character">Character</button></div><div class="section">OBJECT</div><div class="meta" id="objectInfo">Select a celestial object in the universe to inspect it.</div><div class="pill">Realistic is the default</div></div>
+<div class="panel" id="panel"><button class="close" id="close">×</button><div class="eyebrow">Object controls</div><h2 id="objectName">No object selected</h2><div class="section" id="blackHoleSection" style="display:none">BLACK HOLE</div><div class="grid" id="blackHoleControls" style="display:none"><button class="tile" id="activateBlackHole">◉ Activate black hole</button></div><div class="section">AWAKENING</div><div class="grid"><button class="tile" id="awaken">☀ Awaken</button><button class="tile selected" id="sleep">☾ Sleep</button></div><div class="section">MOVEMENT</div><div class="grid"><button class="tile" id="moveObject">↗ Move object</button><button class="tile" id="resizeObject">↔ Resize object</button></div><div class="section">INTERACTION</div><div class="grid"><button class="tile" id="swallowObject">◉ Swallow smaller object</button><button class="tile" id="explodeObject">✹ Explode object</button></div><div class="section">OBJECT MANAGEMENT</div><div class="grid"><button class="tile" id="pluckObject">✋ Pluck object</button><button class="tile" id="deleteObject">✕ Delete object</button></div><div class="section">LOOK DIRECTION</div><div class="grid"><button class="tile selected" data-direction="forward">Forward</button><button class="tile" data-direction="left">Look Left</button><button class="tile" data-direction="right">Look Right</button></div><div class="section">EXPRESSIONS</div><div class="grid"><button class="tile selected" data-expression="awake">Awake</button><button class="tile" data-expression="neutral">Neutral</button><button class="tile" data-expression="frown">Frown</button><button class="tile" data-expression="dead">Dead</button><button class="tile" data-expression="angry">Angry</button></div><div class="section">APPEARANCE</div><div class="grid"><button class="tile selected" id="realistic">Realistic</button><button class="tile" id="character">Character</button></div><div class="section">OBJECT</div><div class="meta" id="objectInfo">Select a celestial object in the universe to inspect it.</div><div class="pill">Realistic is the default</div></div>
 
 <div class="catalogue" id="catalogue" role="dialog" aria-modal="true" aria-label="Spawn catalogue">
  <div class="catalogue-head"><h2>SPAWN OBJECTS</h2><button class="catalogue-close" id="catalogueClose" aria-label="Close catalogue">×</button></div>
@@ -80,6 +80,8 @@
    <button class="catalogue-item" data-name="Red Dwarf"><i class="preview-orb" style="background:radial-gradient(circle at 35% 30%,#ffd0a0,#d34e35 65%,#551322);box-shadow:0 0 14px #d34e3577"></i>Red Dwarf<small>Star</small></button>
    <button class="catalogue-item" data-name="Blue Giant"><i class="preview-orb" style="background:radial-gradient(circle at 35% 30%,#e3f5ff,#5799ff 65%,#142e83);box-shadow:0 0 16px #5799ff77"></i>Blue Giant<small>Star</small></button>
   </div>
+  <div class="catalogue-section">EXOTIC OBJECTS</div>
+  <div class="catalogue-grid"><button class="catalogue-item" data-name="Black Hole"><i class="preview-orb" style="background:radial-gradient(circle,#000 0 42%,#48205f 48%,#b36cff 56%,#160b2c 68%,#000 75%);box-shadow:0 0 22px #a34cff99"></i>Black Hole<small>Singularity</small></button></div>
  </div>
  <div class="catalogue-empty" id="catalogueEmpty">No objects match that search.</div>
 </div>
@@ -90,7 +92,7 @@
 <script>
 (()=>{
 const canvas=document.getElementById('space'),ctx=canvas.getContext('2d');let w=0,h=0,dpr=1,scale=1,camX=0,camY=0,drag=null,moved=false,selected=null,moveMode=false,resizeMode=false,swallowMode=false,drawQueued=false;
-const pluckAnimations=[];
+const pluckAnimations=[];const blackHoleAnimations=[];
 const palette={Mercury:'#99999a',Venus:'#d8c9a8',Earth:'#2870b8',Mars:'#a9583e',Jupiter:'#c7a47b',Saturn:'#d8c69e',Uranus:'#8bd0d5',Neptune:'#416cc6',Pluto:'#8a8792',Ceres:'#9e876e',Moon:'#aaaeb4',Sun:'#ffb83f'};
 const objects=[];const explosions=[];
 function resize(){dpr=Math.min(devicePixelRatio||1,(innerWidth<700?1.35:1.75));w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
@@ -206,6 +208,10 @@ function drawRingHalf(name,r,front){
  ctx.restore();
 }
 function drawBody(o){const p=screen(o.x,o.y),r=o.r*scale;ctx.save();ctx.globalAlpha=o.opacity===undefined?1:o.opacity;ctx.translate(p.x,p.y);
+if(o.name==='Black Hole'){
+ ctx.save();ctx.rotate(-.28);ctx.shadowColor='#a64cff';ctx.shadowBlur=Math.max(12,r*.55);ctx.strokeStyle='#7d36bd';ctx.lineWidth=Math.max(5,r*.24);ctx.beginPath();ctx.ellipse(0,0,r*1.48,r*.52,0,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#e0a5ff';ctx.lineWidth=Math.max(2,r*.07);ctx.beginPath();ctx.ellipse(0,0,r*1.32,r*.43,0,Math.PI*1.05,Math.PI*1.95);ctx.stroke();ctx.restore();
+ const glow=ctx.createRadialGradient(0,0,r*.25,0,0,r*1.2);glow.addColorStop(0,'#000');glow.addColorStop(.55,'#000');glow.addColorStop(.72,'#1b0928');glow.addColorStop(1,'#7d36bd00');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,r*1.18,0,Math.PI*2);ctx.fill();ctx.fillStyle='#000';ctx.beginPath();ctx.arc(0,0,r*.72,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#c68aff';ctx.globalAlpha*=.8;ctx.lineWidth=Math.max(1.5,r*.045);ctx.beginPath();ctx.arc(0,0,r*.75,0,Math.PI*2);ctx.stroke();ctx.restore();return;
+}
 ctx.shadowColor=selected===o?'#3985ff':'transparent';ctx.shadowBlur=selected===o?24:0;
 if(['Jupiter','Saturn','Uranus','Neptune'].includes(o.name))drawRingHalf(o.name,r,false);
 if(o.mode==='realistic'){
@@ -309,7 +315,7 @@ function renderFrame(){ctx.clearRect(0,0,w,h);ctx.fillStyle='#020308';ctx.fillRe
 }
 function draw(){if(drawQueued)return;drawQueued=true;requestAnimationFrame(()=>{drawQueued=false;renderFrame()});}
 
-function updatePanel(){if(!selected)return;document.getElementById('objectInfo').textContent=`${selected.kind} · ${selected.awake?'Awake':'Asleep'} · ${selected.mode==='realistic'?'Realistic appearance':'Character appearance'} · Expression: ${selected.face}.`;document.getElementById('realistic').classList.toggle('selected',selected.mode==='realistic');document.getElementById('character').classList.toggle('selected',selected.mode==='character');document.getElementById('awaken').classList.toggle('selected',selected.awake);document.getElementById('sleep').classList.toggle('selected',!selected.awake);document.getElementById('awaken').textContent=selected.awake?'☀ Awakened':'☀ Awaken';document.getElementById('moveObject').classList.toggle('selected',moveMode);document.getElementById('resizeObject').classList.toggle('selected',resizeMode);document.getElementById('swallowObject').classList.toggle('selected',swallowMode);document.querySelectorAll('[data-expression]').forEach(b=>b.classList.toggle('selected',b.dataset.expression===selected.face));document.querySelectorAll('[data-direction]').forEach(b=>b.classList.toggle('selected',b.dataset.direction===(selected.direction||'forward')));}
+function updatePanel(){if(!selected)return;const isBlackHole=selected.name==='Black Hole';document.getElementById('blackHoleSection').style.display=isBlackHole?'block':'none';document.getElementById('blackHoleControls').style.display=isBlackHole?'grid':'none';document.getElementById('objectInfo').textContent=`${selected.kind} · ${selected.awake?'Awake':'Asleep'} · ${selected.mode==='realistic'?'Realistic appearance':'Character appearance'} · Expression: ${selected.face}.`;document.getElementById('realistic').classList.toggle('selected',selected.mode==='realistic');document.getElementById('character').classList.toggle('selected',selected.mode==='character');document.getElementById('awaken').classList.toggle('selected',selected.awake);document.getElementById('sleep').classList.toggle('selected',!selected.awake);document.getElementById('awaken').textContent=selected.awake?'☀ Awakened':'☀ Awaken';document.getElementById('moveObject').classList.toggle('selected',moveMode);document.getElementById('resizeObject').classList.toggle('selected',resizeMode);document.getElementById('swallowObject').classList.toggle('selected',swallowMode);document.querySelectorAll('[data-expression]').forEach(b=>b.classList.toggle('selected',b.dataset.expression===selected.face));document.querySelectorAll('[data-direction]').forEach(b=>b.classList.toggle('selected',b.dataset.direction===(selected.direction||'forward')));}
 function select(o){selected=o;document.getElementById('panel').classList.add('open');document.getElementById('objectName').textContent=o.name;updatePanel();draw()}
 function setMode(mode){if(!selected)return;selected.mode=mode;updatePanel();draw()}
 function setAwake(value){if(!selected)return;selected.awake=value;if(value&&!selected.face)selected.face='awake';updatePanel();draw()}
@@ -333,6 +339,26 @@ document.getElementById('explodeObject').onclick=()=>{
  explodePlanet(selected);
 };
 document.getElementById('pluckObject').onclick=()=>pluckPlanet(selected);
+document.getElementById('activateBlackHole').onclick=()=>activateBlackHole(selected);
+function activateBlackHole(hole){
+ if(!hole||hole.name!=='Black Hole'||!objects.includes(hole)||hole.absorbing)return;
+ const victims=objects.filter(o=>o!==hole);if(!victims.length){document.getElementById('status').textContent='NO OTHER OBJECTS TO ABSORB';return;}
+ hole.absorbing=true;moveMode=false;resizeMode=false;swallowMode=false;
+ document.getElementById('activateBlackHole').disabled=true;document.getElementById('activateBlackHole').textContent='◉ Absorbing objects…';
+ const animation={hole,baseRadius:hole.r,victims:victims.map(o=>({o,x:o.x,y:o.y,r:o.r,opacity:o.opacity===undefined?1:o.opacity}))};blackHoleAnimations.push(animation);
+ document.getElementById('status').textContent='BLACK HOLE ACTIVE · ABSORBING '+victims.length+' OBJECTS';
+ const started=performance.now(),duration=2600,ease=t=>1-Math.pow(1-t,3);
+ function frame(now){const t=Math.min(1,(now-started)/duration),e=ease(t);
+  animation.victims.forEach(v=>{v.o.x=v.x+(hole.x-v.x)*e;v.o.y=v.y+(hole.y-v.y)*e;v.o.r=Math.max(.4,v.r*(1-.97*e));v.o.opacity=v.opacity*(1-e);});
+  hole.r=animation.baseRadius*(1+.035*Math.sin(Math.PI*t));draw();
+  if(t<1){requestAnimationFrame(frame);return;}
+  animation.victims.forEach(v=>{const i=objects.indexOf(v.o);if(i>=0)objects.splice(i,1);});
+  const ai=blackHoleAnimations.indexOf(animation);if(ai>=0)blackHoleAnimations.splice(ai,1);
+  hole.absorbing=false;document.getElementById('activateBlackHole').disabled=false;document.getElementById('activateBlackHole').textContent='◉ Activate black hole';
+  selected=hole;updatePanel();document.getElementById('status').textContent='BLACK HOLE CONSUMED ALL OTHER OBJECTS';draw();
+ }
+ requestAnimationFrame(frame);
+}
 function pluckPlanet(target){
  if(!target||!objects.includes(target))return;
  moveMode=false;resizeMode=false;swallowMode=false;
