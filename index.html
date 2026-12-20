@@ -262,6 +262,8 @@ if(o.awake){
    }else{ctx.ellipse(ex,eyeY,eyeW,eyeH,-.05,0,Math.PI*2);ctx.fill()}
  }
  const mw=r*.62,mh=r*(face==='awake'?.48:.27),my=r*.30;
+ // Animate the jaw while this planet is swallowing another object.
+ const chewAmount=o.chew||0;ctx.save();ctx.translate(0,my);ctx.scale(1,1+chewAmount*.62);ctx.translate(0,-my);
  ctx.fillStyle='#050505';ctx.beginPath();
  if(face==='awake'){
    ctx.moveTo(-mw*.78,my-mh*.35);ctx.quadraticCurveTo(-mw*.98,my-mh*.15,-mw*.72,my+mh*.48);ctx.quadraticCurveTo(-mw*.48,my+mh*.92,0,my+mh*.91);ctx.quadraticCurveTo(mw*.52,my+mh*.88,mw*.76,my+mh*.42);ctx.quadraticCurveTo(mw*.98,my-mh*.2,mw*.72,my-mh*.37);ctx.quadraticCurveTo(0,my-mh*.68,-mw*.78,my-mh*.35);
@@ -462,10 +464,11 @@ function swallowPlanet(big,small){
    small.r=Math.max(1,start.r*(1-.94*e));
    small.opacity=1-e;
    big.r=bigRadius*(1+.055*Math.sin(Math.PI*e));
+   big.chew=Math.pow(Math.abs(Math.sin(now/105)),1.25);
    draw();
    if(t<1){requestAnimationFrame(frame);return}
    const index=objects.indexOf(small);if(index>=0)objects.splice(index,1);
-   big.r=bigRadius*1.035;
+   big.r=bigRadius*1.035;big.chew=0;
    selected=big;
    updatePanel();
    document.getElementById('status').textContent=big.name.toUpperCase()+' SWALLOWED '+small.name.toUpperCase();
