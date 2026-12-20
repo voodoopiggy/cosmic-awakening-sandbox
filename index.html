@@ -210,7 +210,24 @@ function drawRingHalf(name,r,front){
 function drawBody(o){const p=screen(o.x,o.y),r=o.r*scale;ctx.save();ctx.globalAlpha=o.opacity===undefined?1:o.opacity;ctx.translate(p.x,p.y);
 if(o.name==='Black Hole'){
  ctx.save();ctx.rotate(-.28);ctx.shadowColor='#a64cff';ctx.shadowBlur=Math.max(12,r*.55);ctx.strokeStyle='#7d36bd';ctx.lineWidth=Math.max(5,r*.24);ctx.beginPath();ctx.ellipse(0,0,r*1.48,r*.52,0,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#e0a5ff';ctx.lineWidth=Math.max(2,r*.07);ctx.beginPath();ctx.ellipse(0,0,r*1.32,r*.43,0,Math.PI*1.05,Math.PI*1.95);ctx.stroke();ctx.restore();
- const glow=ctx.createRadialGradient(0,0,r*.25,0,0,r*1.2);glow.addColorStop(0,'#000');glow.addColorStop(.55,'#000');glow.addColorStop(.72,'#1b0928');glow.addColorStop(1,'#7d36bd00');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,r*1.18,0,Math.PI*2);ctx.fill();ctx.fillStyle='#000';ctx.beginPath();ctx.arc(0,0,r*.72,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#c68aff';ctx.globalAlpha*=.8;ctx.lineWidth=Math.max(1.5,r*.045);ctx.beginPath();ctx.arc(0,0,r*.75,0,Math.PI*2);ctx.stroke();ctx.restore();return;
+ const glow=ctx.createRadialGradient(0,0,r*.25,0,0,r*1.2);glow.addColorStop(0,'#000');glow.addColorStop(.55,'#000');glow.addColorStop(.72,'#1b0928');glow.addColorStop(1,'#7d36bd00');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,r*1.18,0,Math.PI*2);ctx.fill();ctx.fillStyle='#000';ctx.beginPath();ctx.arc(0,0,r*.72,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#c68aff';ctx.globalAlpha*=.8;ctx.lineWidth=Math.max(1.5,r*.045);ctx.beginPath();ctx.arc(0,0,r*.75,0,Math.PI*2);ctx.stroke();
+ // Keep the black hole's character face clearly visible against the event horizon.
+ if(o.awake){
+  ctx.save();ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.strokeStyle='#fff';
+  const face=o.face||'awake',eyeY=-r*.16,eyeW=r*.105,eyeH=r*.075;
+  for(const ex of [-r*.27,r*.27]){
+   ctx.beginPath();
+   if(face==='dead'){ctx.lineWidth=Math.max(2,r*.035);ctx.moveTo(ex-eyeW,eyeY-eyeH);ctx.lineTo(ex+eyeW,eyeY+eyeH);ctx.moveTo(ex+eyeW,eyeY-eyeH);ctx.lineTo(ex-eyeW,eyeY+eyeH);ctx.stroke();}
+   else{ctx.ellipse(ex,eyeY,eyeW,eyeH,0,0,Math.PI*2);ctx.fill();}
+  }
+  ctx.lineWidth=Math.max(2,r*.045);ctx.beginPath();
+  if(face==='frown'||face==='angry')ctx.arc(0,r*.34,r*.22,Math.PI*1.15,Math.PI*1.85);
+  else if(face==='dead')ctx.ellipse(0,r*.31,r*.16,r*.20,0,0,Math.PI*2);
+  else if(face==='neutral')ctx.moveTo(-r*.20,r*.30),ctx.lineTo(r*.20,r*.30);
+  else ctx.arc(0,r*.20,r*.25,.15,Math.PI-.15);
+  ctx.stroke();ctx.restore();
+ }
+ ctx.restore();return;
 }
 ctx.shadowColor=selected===o?'#3985ff':'transparent';ctx.shadowBlur=selected===o?24:0;
 if(['Jupiter','Saturn','Uranus','Neptune'].includes(o.name))drawRingHalf(o.name,r,false);
