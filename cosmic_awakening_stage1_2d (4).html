@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Cosmic Awakening Sandbox — 2D Stage 1</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020308;color:#f5f6fa;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+#space{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.top{position:fixed;z-index:2;top:15px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.brand,.status{background:#090a10d9;border:1px solid #393b44;border-radius:13px;backdrop-filter:blur(12px);box-shadow:0 8px 28px #0008}
+.brand{padding:10px 14px;font-weight:850;letter-spacing:.05em;font-size:13px}.brand small{display:block;color:#89909e;font-size:9px;letter-spacing:.18em;margin-top:3px}.status{padding:8px 10px;font:700 10px ui-monospace,monospace;color:#a9f5b7}
+.hint{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:2;pointer-events:none;background:#080910bd;border:1px solid #30333b;border-radius:99px;padding:7px 12px;color:#aeb5c2;font-size:10px;white-space:nowrap}
+.bottom{position:fixed;z-index:3;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:9px;background:#0c0d13e8;border:1px solid #555761;border-radius:23px;backdrop-filter:blur(16px);box-shadow:0 12px 40px #0009}
+.action{min-width:76px;height:70px;border-radius:17px;border:1px solid #62646d;background:linear-gradient(145deg,#292a31,#17181e);color:#f4f4f7;font-weight:750;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+.action b{font-size:24px;font-weight:500}.action:active,.action.active{background:#303746;border-color:#6d9cff}
+.panel{position:fixed;z-index:4;right:16px;top:50%;transform:translateY(-50%);width:min(285px,calc(100vw - 28px));max-height:68vh;overflow:auto;padding:18px;background:#08090eed;border:1px solid #555761;border-radius:23px;backdrop-filter:blur(18px);box-shadow:0 20px 60px #000b;display:none}.panel.open{display:block}
+.eyebrow{font-size:10px;letter-spacing:.2em;color:#818896;font-weight:800;text-transform:uppercase}.panel h2{font-size:18px;margin:8px 0 15px}.close{float:right;background:none;border:0;color:#aeb3bf;font-size:24px;cursor:pointer}
+.section{border-left:3px solid #4b8cff;padding-left:9px;margin:16px 0 9px;color:#aab1bf;font-size:11px;font-weight:850;letter-spacing:.16em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tile{border:1px solid #555963;background:#202127;color:#f3f4f7;border-radius:14px;padding:13px 8px;min-height:51px;font-weight:700;cursor:pointer}.tile.selected{border-color:#9dbaff;background:#3a3b43;box-shadow:0 0 18px #4788ff30}
+.meta{font-size:11px;color:#a0a6b2;line-height:1.55}.pill{display:inline-block;border:1px solid #3b465b;color:#a9c6ff;border-radius:99px;padding:4px 8px;font-size:10px;margin-top:8px}
+
+.catalogue{position:fixed;z-index:5;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(570px,calc(100vw - 28px));max-height:min(78vh,760px);overflow:auto;padding:20px;background:#08090ef2;border:1px solid #62646d;border-radius:25px;backdrop-filter:blur(20px);box-shadow:0 24px 80px #000c;display:none}
+.catalogue.open{display:block}.catalogue-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.catalogue h2{font-size:19px;margin:0;letter-spacing:.04em}.catalogue-close{border:0;background:none;color:#b8bdc8;font-size:27px;cursor:pointer}
+.catalogue-search{width:100%;padding:12px 14px;border-radius:13px;border:1px solid #4a4d57;background:#17181e;color:#fff;font:inherit;outline:none;margin-bottom:16px}
+.catalogue-search:focus{border-color:#6f9eff}.catalogue-section{font-size:10px;font-weight:850;letter-spacing:.2em;color:#8e96a5;margin:15px 0 9px}
+.catalogue-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.catalogue-item{min-width:0;border:1px solid #555963;background:linear-gradient(145deg,#25262d,#15161c);border-radius:17px;padding:9px 6px 11px;color:#f4f4f7;cursor:pointer;display:flex;align-items:center;flex-direction:column;gap:6px;font-weight:750;font-size:12px}
+.catalogue-item:hover,.catalogue-item:focus{border-color:#8fb3ff;background:#30333d}
+.preview-orb{width:58px;height:58px;border-radius:50%;display:block;box-shadow:inset -12px -9px 17px #0009,inset 5px 5px 12px #ffffff35,0 4px 13px #0008}
+.catalogue-item small{font-size:9px;color:#aeb5c2;font-weight:600}
+.catalogue-empty{display:none;color:#9da5b3;text-align:center;padding:20px;font-size:12px}
+@media(max-width:560px){.catalogue{max-height:74vh;padding:15px}.catalogue-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.preview-orb{width:50px;height:50px}.catalogue-item{font-size:11px}}
+
+@media(max-width:560px){.panel{top:auto;bottom:105px;right:10px;transform:none;width:min(255px,calc(100vw - 20px));max-height:56vh}.action{min-width:65px;height:63px}.bottom{bottom:10px;gap:6px}.brand{font-size:11px}.hint{top:70px;font-size:9px}}
+</style>
+</head>
+<body>
+<canvas id="space"></canvas>
+<div class="top"><div class="brand">COSMIC AWAKENING<small>2D SANDBOX · STAGE 1</small></div><div class="status" id="status">UNIVERSE READY</div></div>
+<div class="hint">Drag to move around · Scroll or pinch to zoom · Tap an object to select</div>
+<div class="panel" id="panel"><button class="close" id="close">×</button><div class="eyebrow">Object controls</div><h2 id="objectName">No object selected</h2><div class="section">AWAKENING</div><div class="grid"><button class="tile" id="awaken">☀ Awaken</button><button class="tile selected" id="sleep">☾ Sleep</button></div><div class="section">MOVEMENT</div><div class="grid"><button class="tile" id="moveObject">↗ Move object</button><button class="tile" id="resizeObject">↔ Resize object</button></div><div class="section">INTERACTION</div><div class="grid"><button class="tile" id="swallowObject">◉ Swallow smaller object</button><button class="tile" id="explodeObject">✹ Explode object</button></div><div class="section">OBJECT MANAGEMENT</div><div class="grid"><button class="tile" id="deleteObject">✕ Delete object</button></div><div class="section">LOOK DIRECTION</div><div class="grid"><button class="tile selected" data-direction="forward">Forward</button><button class="tile" data-direction="left">Look Left</button><button class="tile" data-direction="right">Look Right</button></div><div class="section">EXPRESSIONS</div><div class="grid"><button class="tile selected" data-expression="awake">Awake</button><button class="tile" data-expression="neutral">Neutral</button><button class="tile" data-expression="frown">Frown</button><button class="tile" data-expression="dead">Dead</button><button class="tile" data-expression="angry">Angry</button></div><div class="section">APPEARANCE</div><div class="grid"><button class="tile selected" id="realistic">Realistic</button><button class="tile" id="character">Character</button></div><div class="section">OBJECT</div><div class="meta" id="objectInfo">Select a celestial object in the universe to inspect it.</div><div class="pill">Realistic is the default</div></div>
+
+<div class="catalogue" id="catalogue" role="dialog" aria-modal="true" aria-label="Spawn catalogue">
+ <div class="catalogue-head"><h2>SPAWN OBJECTS</h2><button class="catalogue-close" id="catalogueClose" aria-label="Close catalogue">×</button></div>
+ <input class="catalogue-search" id="catalogueSearch" type="search" placeholder="Search celestial objects..." autocomplete="off">
+ <div style="font-size:10px;color:#929aaa;margin:-7px 0 13px">Earth fills one complete grid square; all other objects are scaled relative to Earth, with compressed astronomical proportions for clear comparison.</div>
+ <div id="catalogueItems">
+  <div class="catalogue-section">PLANETS</div>
+  <div class="catalogue-grid">
+   <button class="catalogue-item" data-name="Mercury"><i class="preview-orb" style="background:radial-gradient(circle at 32% 28%,#bdbdbd,#777 58%,#292929)"></i>Mercury<small>Planet</small></button>
+   <button class="catalogue-item" data-name="Venus"><i class="preview-orb" style="background:radial-gradient(circle at 30% 25%,#f2dfb5,#b69b69 65%,#43382a)"></i>Venus<small>Planet</small></button>
+   <button class="catalogue-item" data-name="Earth"><i class="preview-orb" style="background:radial-gradient(circle at 30% 25%,#70b8dc,#2869a8 58%,#10233e)"></i>Earth<small>Planet</small></button>
+   <button class="catalogue-item" data-name="Mars"><i class="preview-orb" style="background:radial-gradient(circle at 30% 25%,#d88b63,#9b4e36 65%,#3a1c19)"></i>Mars<small>Planet</small></button>
+   <button class="catalogue-item" data-name="Jupiter"><i class="preview-orb" style="background:repeating-linear-gradient(0deg,#b88b65 0 7px,#e2c8a0 8px 14px,#876047 15px 18px)"></i>Jupiter<small>Planet</small></button>
+   <button class="catalogue-item" data-name="Saturn"><i class="preview-orb" style="background:radial-gradient(circle at 30% 25%,#f1dfb3,#b9a47b 65%,#50412c)"></i>Saturn<small>Planet · Rings</small></button>
+   <button class="catalogue-item" data-name="Uranus"><i class="preview-orb" style="background:radial-gradient(circle at 30% 25%,#c2f2ec,#78c5ca 65%,#24505a)"></i>Uranus<small>Planet</small></button>
+   <button class="catalogue-item" data-name="Neptune"><i class="preview-orb" style="background:radial-gradient(circle at 30% 25%,#83a9f2,#315fc2 65%,#101b4d)"></i>Neptune<small>Planet</small></button>
+  </div>
+  <div class="catalogue-section">DWARF PLANETS</div>
+  <div class="catalogue-grid">
+   <button class="catalogue-item" data-name="Pluto"><i class="preview-orb" style="background:radial-gradient(circle at 30% 25%,#d8c8ad,#8a7a6c 65%,#322c2a)"></i>Pluto<small>Dwarf planet</small></button>
+   <button class="catalogue-item" data-name="Ceres"><i class="preview-orb" style="background:radial-gradient(circle at 30% 25%,#c1b3a0,#82715f 65%,#302822)"></i>Ceres<small>Dwarf planet</small></button>
+   <button class="catalogue-item" data-name="Eris"><i class="preview-orb" style="background:radial-gradient(circle at 30% 25%,#e5e1d9,#a8a8a5 65%,#383b43)"></i>Eris<small>Dwarf planet</small></button>
+   <button class="catalogue-item" data-name="Haumea"><i class="preview-orb" style="background:radial-gradient(ellipse at 30% 25%,#e2d2bd,#a78c78 65%,#40302a)"></i>Haumea<small>Dwarf planet</small></button>
+   <button class="catalogue-item" data-name="Makemake"><i class="preview-orb" style="background:radial-gradient(circle at 30% 25%,#c98b65,#9a5438 65%,#3a211d)"></i>Makemake<small>Dwarf planet</small></button>
+  </div>
+  <div class="catalogue-section">MOONS</div>
+  <div class="catalogue-grid">
+   <button class="catalogue-item" data-name="Moon"><i class="preview-orb" style="background:radial-gradient(circle at 30% 25%,#eeeeea,#96999d 65%,#303238)"></i>Earth's Moon<small>Moon</small></button>
+   <button class="catalogue-item" data-name="Europa"><i class="preview-orb" style="background:radial-gradient(circle at 30% 25%,#e8d7b2,#b49b77 65%,#3a3029)"></i>Europa<small>Moon</small></button>
+   <button class="catalogue-item" data-name="Io"><i class="preview-orb" style="background:radial-gradient(circle at 30% 25%,#f0d36c,#b58a37 65%,#45321b)"></i>Io<small>Moon</small></button>
+   <button class="catalogue-item" data-name="Titan"><i class="preview-orb" style="background:radial-gradient(circle at 30% 25%,#e9b66a,#a66d34 65%,#402919)"></i>Titan<small>Moon</small></button>
+   <button class="catalogue-item" data-name="Ganymede"><i class="preview-orb" style="background:radial-gradient(circle at 30% 25%,#b5a99b,#6c625d 65%,#272329)"></i>Ganymede<small>Moon</small></button>
+   <button class="catalogue-item" data-name="Titania"><i class="preview-orb" style="background:radial-gradient(circle at 30% 25%,#d4d1c8,#878c8e 65%,#30333b)"></i>Titania<small>Moon</small></button>
+  </div>
+  <div class="catalogue-section">STARS</div>
+  <div class="catalogue-grid">
+   <button class="catalogue-item" data-name="Sun"><i class="preview-orb" style="background:radial-gradient(circle at 35% 30%,#fff2a6,#ffad35 65%,#7b2b0d);box-shadow:0 0 18px #ff9c3a77"></i>Sun<small>Yellow star</small></button>
+   <button class="catalogue-item" data-name="Red Dwarf"><i class="preview-orb" style="background:radial-gradient(circle at 35% 30%,#ffd0a0,#d34e35 65%,#551322);box-shadow:0 0 14px #d34e3577"></i>Red Dwarf<small>Star</small></button>
+   <button class="catalogue-item" data-name="Blue Giant"><i class="preview-orb" style="background:radial-gradient(circle at 35% 30%,#e3f5ff,#5799ff 65%,#142e83);box-shadow:0 0 16px #5799ff77"></i>Blue Giant<small>Star</small></button>
+  </div>
+ </div>
+ <div class="catalogue-empty" id="catalogueEmpty">No objects match that search.</div>
+</div>
+
+<div class="bottom">
+<button class="action" id="spawn"><b>✦</b>Spawn</button><button class="action" id="map"><b>⌖</b>Map</button><button class="action" id="music"><b>♫</b>Music</button><button class="action" id="clear"><b>⌫</b>Clear</button>
+</div>
+<script>
+(()=>{
+const canvas=document.getElementById('space'),ctx=canvas.getContext('2d');let w=0,h=0,dpr=1,scale=1,camX=0,camY=0,drag=null,moved=false,selected=null,moveMode=false,resizeMode=false,swallowMode=false;
+const palette={Mercury:'#99999a',Venus:'#d8c9a8',Earth:'#2870b8',Mars:'#a9583e',Jupiter:'#c7a47b',Saturn:'#d8c69e',Uranus:'#8bd0d5',Neptune:'#416cc6',Pluto:'#8a8792',Ceres:'#9e876e',Moon:'#aaaeb4',Sun:'#ffb83f'};
+const objects=[];const explosions=[];
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
+function make(name,x,y,r,kind='Planet'){const o={name,x,y,r,kind,color:palette[name]||'#8a9ab4',mode:'realistic',awake:false,face:'awake',phase:Math.random()*6};objects.push(o);return o}
+
+let stars=[];for(let i=0;i<500;i++)stars.push({x:Math.random()*2400-1200,y:Math.random()*1800-900,r:Math.random()*1.35+.25,a:Math.random()*.55+.18});
+function screen(x,y){return{x:w/2+(x-camX)*scale,y:h/2+(y-camY)*scale}}
+function world(x,y){return{x:(x-w/2)/scale+camX,y:(y-h/2)/scale+camY}}
+function rounded(x,y,ww,hh,r){ctx.beginPath();ctx.roundRect(x,y,ww,hh,r)}
+
+function drawPlanetTexture(o,r){
+ const seedText=o.name||'planet';let seed=0;for(let i=0;i<seedText.length;i++)seed=(seed*31+seedText.charCodeAt(i))>>>0;
+ const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ const name=o.name;
+ ctx.save();ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip();
+ // Subtle mottling gives every surface a natural, non-flat finish.
+ for(let i=0;i<Math.max(90,Math.floor(r*2.2));i++){
+   const a=rand()*Math.PI*2,rr=Math.sqrt(rand())*r,x=Math.cos(a)*rr,y=Math.sin(a)*rr;
+   const size=r*(.008+rand()*.035),light=rand()>.48;
+   ctx.globalAlpha=.045+rand()*.12;ctx.fillStyle=light?'#fff':'#080b12';
+   ctx.beginPath();ctx.ellipse(x,y,size*1.5,size*(.45+rand()*.9),rand()*Math.PI,0,Math.PI*2);ctx.fill();
+ }
+ ctx.globalAlpha=1;
+ const rocky=['Mercury','Moon','Pluto','Ceres','Eris','Haumea','Makemake','Ganymede','Titania'];
+ if(rocky.includes(name)){
+   const count=Math.max(8,Math.floor(r*.22));
+   for(let i=0;i<count;i++){
+     const a=rand()*Math.PI*2,rr=Math.sqrt(rand())*r*.88,x=Math.cos(a)*rr,y=Math.sin(a)*rr,cr=r*(.025+rand()*.075);
+     const shade=ctx.createRadialGradient(x-cr*.25,y-cr*.35,cr*.08,x,y,cr);
+     shade.addColorStop(0,'#ffffff35');shade.addColorStop(.55,'#17191d28');shade.addColorStop(1,'#05060980');
+     ctx.fillStyle=shade;ctx.beginPath();ctx.ellipse(x,y,cr,cr*(.7+rand()*.5),rand()*Math.PI,0,Math.PI*2);ctx.fill();
+     ctx.strokeStyle='#ffffff30';ctx.lineWidth=Math.max(.6,r*.009);ctx.beginPath();ctx.arc(x-cr*.12,y-cr*.12,cr*.78,Math.PI*1.05,Math.PI*1.85);ctx.stroke();
+   }
+ }
+ if(name==='Earth'){
+   // Stylised ocean, land masses and cloud systems.
+   ctx.globalAlpha=.78;ctx.fillStyle='#4b8b4c';
+   const land=[[ -.35,-.18,.34,.2],[.18,.12,.27,.38],[-.55,.48,.16,.12],[.52,-.42,.19,.13]];
+   land.forEach(([x,y,rx,ry],i)=>{ctx.beginPath();for(let k=0;k<18;k++){const a=k/18*Math.PI*2,wiggle=.82+rand()*.34,px=(x+Math.cos(a)*rx*wiggle)*r,py=(y+Math.sin(a)*ry*wiggle)*r;k?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath();ctx.fill()});
+   ctx.globalAlpha=.22;ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(2,r*.055);
+   for(let i=0;i<8;i++){const y=(rand()-.5)*r*1.7;ctx.beginPath();ctx.moveTo(-r,y);for(let x=-r;x<=r;x+=r*.12)ctx.lineTo(x,y+Math.sin(x/r*5+i)*r*.045);ctx.stroke()}
+   ctx.globalAlpha=1;
+ }
+ if(['Jupiter','Saturn','Uranus','Neptune'].includes(name)){
+   const colors=name==='Jupiter'?['#d8c2a0','#8e6d52','#eee0c2','#a77d5d']:name==='Saturn'?['#e5d4aa','#b49a70','#f2e5c2','#927b5c']:name==='Uranus'?['#bce9e9','#7dbfc5','#d8f4ef']:['#4777cf','#244a9b','#7198e5','#18346e'];
+   const bands=Math.max(8,Math.floor(r*.2));
+   for(let i=0;i<bands;i++){
+     const y=-r+i*(2*r/bands),amp=r*(name==='Jupiter'?.035:.018),offset=(rand()-.5)*amp;
+     ctx.globalAlpha=.22+rand()*.22;ctx.fillStyle=colors[i%colors.length];ctx.beginPath();ctx.moveTo(-r,y);
+     for(let x=-r;x<=r+r*.05;x+=r*.08)ctx.lineTo(x,y+Math.sin(x/r*3+i*.8)*amp+offset);
+     ctx.lineTo(r,y+2*r/bands);ctx.lineTo(-r,y+2*r/bands);ctx.closePath();ctx.fill();
+   }
+   if(name==='Jupiter'){
+     ctx.globalAlpha=.78;ctx.fillStyle='#a75b42';ctx.beginPath();ctx.ellipse(r*.32,r*.24,r*.19,r*.085,-.12,0,Math.PI*2);ctx.fill();
+     ctx.strokeStyle='#f0c5a0';ctx.lineWidth=Math.max(1,r*.018);ctx.stroke();
+   }
+   ctx.globalAlpha=1;
+ }
+ if(name==='Mars'){
+   ctx.globalAlpha=.5;ctx.strokeStyle='#6d3025';ctx.lineWidth=Math.max(2,r*.055);
+   for(let i=0;i<5;i++){const y=(rand()-.5)*r*1.4;ctx.beginPath();ctx.moveTo(-r,y);ctx.bezierCurveTo(-r*.3,y-r*.12,r*.3,y+r*.1,r,y-r*.05);ctx.stroke()}
+   ctx.globalAlpha=1;
+ }
+ if(name==='Venus'){
+   for(let i=0;i<12;i++){const y=(rand()-.5)*r*1.8;ctx.globalAlpha=.12;ctx.strokeStyle='#fff1c9';ctx.lineWidth=r*.06;ctx.beginPath();ctx.moveTo(-r,y);ctx.bezierCurveTo(-r*.4,y-r*.2,r*.35,y+r*.18,r,y-r*.05);ctx.stroke()}
+   ctx.globalAlpha=1;
+ }
+ if(name==='Sun'||name==='Red Dwarf'||name==='Blue Giant'){
+   for(let i=0;i<24;i++){const a=rand()*Math.PI*2,rr=Math.sqrt(rand())*r*.88,x=Math.cos(a)*rr,y=Math.sin(a)*rr;
+     ctx.globalAlpha=.12+rand()*.18;ctx.fillStyle=name==='Blue Giant'?'#d9eeff':'#fff0b0';ctx.beginPath();ctx.arc(x,y,r*(.025+rand()*.07),0,Math.PI*2);ctx.fill()}
+   ctx.globalAlpha=1;
+ }
+ // Atmospheric limb darkening, plus a soft specular highlight.
+ const edge=ctx.createRadialGradient(-r*.34,-r*.4,r*.12,0,0,r*1.08);
+ edge.addColorStop(.55,'#ffffff00');edge.addColorStop(.83,'#05070d22');edge.addColorStop(1,'#02030a99');
+ ctx.fillStyle=edge;ctx.fillRect(-r,-r,2*r,2*r);
+ ctx.restore();
+}
+
+function drawBody(o){const p=screen(o.x,o.y),r=o.r*scale;ctx.save();ctx.globalAlpha=o.opacity===undefined?1:o.opacity;ctx.translate(p.x,p.y);
+ctx.shadowColor=selected===o?'#3985ff':'transparent';ctx.shadowBlur=selected===o?24:0;
+if(o.mode==='realistic'){
+ const g=ctx.createRadialGradient(-r*.35,-r*.4,r*.08,0,0,r*1.1);g.addColorStop(0,'#ffffff');g.addColorStop(.12,o.color);g.addColorStop(1,'#090b13');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();
+ drawPlanetTexture(o,r);
+ ctx.shadowBlur=0;ctx.strokeStyle='#ffffff18';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,r*.96,0,Math.PI*2);ctx.stroke();
+}else{
+ ctx.fillStyle=o.color;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ffffff55';ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle='#08090d';ctx.beginPath();ctx.ellipse(-r*.3,-r*.12,r*.12,r*.075,0,0,Math.PI*2);ctx.ellipse(r*.3,-r*.12,r*.12,r*.075,0,0,Math.PI*2);ctx.fill();
+ ctx.beginPath();ctx.arc(0,r*.2,r*.34,0,Math.PI);ctx.fill();
+}
+
+// Per-object facial expressions.
+if(o.awake){
+ ctx.save();ctx.shadowBlur=0;
+ const face=o.face||'awake';
+ const side=o.direction==='left'||o.direction==='right';
+ ctx.translate(o.direction==='left'?-r*.05:o.direction==='right'?r*.05:0,0);
+ if(side)ctx.scale(o.direction==='left'?-0.68:0.68,1);
+ const eyeY=-r*.16,eyeW=r*.18,eyeH=r*.105;
+ const eyePositions=side?[o.direction==='left'?-r*.22:r*.22]:[-r*.32,r*.32];
+ for(const ex of eyePositions){
+   ctx.fillStyle='#090909';ctx.beginPath();
+   if(face==='dead'){
+     ctx.lineWidth=Math.max(2,r*.055);ctx.strokeStyle='#090909';
+     ctx.moveTo(ex-eyeW,eyeY-eyeH);ctx.lineTo(ex+eyeW,eyeY+eyeH);ctx.moveTo(ex+eyeW,eyeY-eyeH);ctx.lineTo(ex-eyeW,eyeY+eyeH);ctx.stroke();
+   }else if(face==='angry'){
+     ctx.ellipse(ex,eyeY,eyeW,eyeH*.72,ex<0?-.28:.28,0,Math.PI*2);ctx.fill();
+     ctx.strokeStyle='#090909';ctx.lineWidth=Math.max(2,r*.045);ctx.beginPath();ctx.moveTo(ex-eyeW,eyeY-eyeH*1.4);ctx.lineTo(ex+eyeW*.65,eyeY-eyeH*.65);ctx.stroke();
+   }else{ctx.ellipse(ex,eyeY,eyeW,eyeH,-.05,0,Math.PI*2);ctx.fill()}
+ }
+ const mw=r*.62,mh=r*(face==='awake'?.48:.27),my=r*.30;
+ ctx.fillStyle='#050505';ctx.beginPath();
+ if(face==='awake'){
+   ctx.moveTo(-mw*.78,my-mh*.35);ctx.quadraticCurveTo(-mw*.98,my-mh*.15,-mw*.72,my+mh*.48);ctx.quadraticCurveTo(-mw*.48,my+mh*.92,0,my+mh*.91);ctx.quadraticCurveTo(mw*.52,my+mh*.88,mw*.76,my+mh*.42);ctx.quadraticCurveTo(mw*.98,my-mh*.2,mw*.72,my-mh*.37);ctx.quadraticCurveTo(0,my-mh*.68,-mw*.78,my-mh*.35);
+ }else if(face==='frown'||face==='angry'){
+   ctx.moveTo(-mw*.58,my+mh*.3);ctx.quadraticCurveTo(0,my-mh*.75,mw*.58,my+mh*.3);ctx.quadraticCurveTo(0,my+mh*.05,-mw*.58,my+mh*.3);
+ }else if(face==='dead'){
+   ctx.ellipse(0,my+mh*.05,mw*.52,mh*.58,0,0,Math.PI*2);
+ }else{
+   ctx.ellipse(0,my+mh*.05,mw*.45,mh*.22,0,0,Math.PI*2);
+ }
+ ctx.closePath();ctx.fill();
+ if(face==='awake'){
+   for(let i=0;i<13;i++){
+     const t=i/12,x=-mw*.69+t*mw*1.38,yTop=my-mh*.34+Math.abs(x/mw)*mh*.13,tw=mw*.055,th=mh*(.16+.06*Math.sin(i*2.4));
+     ctx.fillStyle='#e4e0d7';ctx.beginPath();ctx.moveTo(x-tw/2,yTop-1);ctx.lineTo(x+tw/2,yTop-1);ctx.lineTo(x+tw*.05,yTop+th);ctx.closePath();ctx.fill();
+     const yBottom=my+mh*(.49-.12*Math.abs(x/mw));ctx.beginPath();ctx.moveTo(x-tw*.42,yBottom);ctx.lineTo(x+tw*.42,yBottom);ctx.lineTo(x,yBottom-th*.72);ctx.closePath();ctx.fill();
+   }
+ }
+ ctx.restore();
+}
+
+if(o.name==='Saturn'){ctx.shadowBlur=0;ctx.strokeStyle='#cbbb9caa';ctx.lineWidth=Math.max(3,r*.17);ctx.beginPath();ctx.ellipse(0,0,r*1.55,r*.5,-.25,0,Math.PI*2);ctx.stroke()}
+if(o.name==='Sun'){ctx.shadowBlur=30;ctx.shadowColor='#ff9b35';ctx.strokeStyle='#ffae4c55';ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,r+7,0,Math.PI*2);ctx.stroke()}
+if(selected===o){ctx.shadowBlur=0;ctx.strokeStyle='#3985ff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,r+9,0,Math.PI*2);ctx.stroke();
+ if(resizeMode){
+   const box=r+18,hs=8;
+   ctx.strokeStyle='#75a8ff';ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.strokeRect(-box,-box,box*2,box*2);ctx.setLineDash([]);
+   for(const [hx,hy] of [[-box,-box],[box,-box],[-box,box],[box,box]]){
+     ctx.fillStyle='#eaf2ff';ctx.strokeStyle='#3985ff';ctx.lineWidth=2;ctx.beginPath();ctx.rect(hx-hs,hy-hs,hs*2,hs*2);ctx.fill();ctx.stroke();
+   }
+ }
+}
+ctx.restore()}
+function draw(){ctx.clearRect(0,0,w,h);ctx.fillStyle='#020308';ctx.fillRect(0,0,w,h);
+ // faint square grid
+ ctx.save();ctx.translate(w/2-camX*scale,h/2-camY*scale);ctx.scale(scale,scale);ctx.strokeStyle='#ffffff13';ctx.lineWidth=1/scale;const step=220;const left=camX-w/(2*scale),right=camX+w/(2*scale),top=camY-h/(2*scale),bottom=camY+h/(2*scale);for(let x=Math.floor(left/step)*step;x<right;x+=step){ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke()}for(let y=Math.floor(top/step)*step;y<bottom;y+=step){ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke()}ctx.restore();
+ for(const s of stars){const p=screen(s.x,s.y);if(p.x>-5&&p.x<w+5&&p.y>-5&&p.y<h+5){ctx.globalAlpha=s.a;ctx.fillStyle='#dce6ff';ctx.beginPath();ctx.arc(p.x,p.y,s.r,0,Math.PI*2);ctx.fill()}}ctx.globalAlpha=1;
+ objects.forEach(drawBody);
+ explosions.forEach(ex=>{
+   const p=screen(ex.x,ex.y);
+   ex.particles.forEach(pt=>{
+     const q=screen(ex.x+pt.x,ex.y+pt.y);
+     ctx.globalAlpha=Math.max(0,pt.life);
+     ctx.fillStyle=pt.color;
+     ctx.beginPath();ctx.arc(q.x,q.y,Math.max(1,pt.size*scale),0,Math.PI*2);ctx.fill();
+   });
+ });
+ ctx.globalAlpha=1;
+}
+function updatePanel(){if(!selected)return;document.getElementById('objectInfo').textContent=`${selected.kind} · ${selected.awake?'Awake':'Asleep'} · ${selected.mode==='realistic'?'Realistic appearance':'Character appearance'} · Expression: ${selected.face}.`;document.getElementById('realistic').classList.toggle('selected',selected.mode==='realistic');document.getElementById('character').classList.toggle('selected',selected.mode==='character');document.getElementById('awaken').classList.toggle('selected',selected.awake);document.getElementById('sleep').classList.toggle('selected',!selected.awake);document.getElementById('awaken').textContent=selected.awake?'☀ Awakened':'☀ Awaken';document.getElementById('moveObject').classList.toggle('selected',moveMode);document.getElementById('resizeObject').classList.toggle('selected',resizeMode);document.getElementById('swallowObject').classList.toggle('selected',swallowMode);document.querySelectorAll('[data-expression]').forEach(b=>b.classList.toggle('selected',b.dataset.expression===selected.face));document.querySelectorAll('[data-direction]').forEach(b=>b.classList.toggle('selected',b.dataset.direction===(selected.direction||'forward')));}
+function select(o){selected=o;document.getElementById('panel').classList.add('open');document.getElementById('objectName').textContent=o.name;updatePanel();draw()}
+function setMode(mode){if(!selected)return;selected.mode=mode;updatePanel();draw()}
+function setAwake(value){if(!selected)return;selected.awake=value;if(value&&!selected.face)selected.face='awake';updatePanel();draw()}
+function setExpression(face){if(!selected)return;selected.face=face;selected.awake=true;updatePanel();draw()}
+function setDirection(direction){if(!selected)return;selected.direction=direction;selected.awake=true;updatePanel();draw()}
+
+document.getElementById('moveObject').onclick=()=>{if(!selected)return;moveMode=!moveMode;if(moveMode)resizeMode=false;updatePanel();document.getElementById('status').textContent=moveMode?'MOVE MODE · TAP DESTINATION':'UNIVERSE READY'};
+document.getElementById('resizeObject').onclick=()=>{if(!selected)return;resizeMode=!resizeMode;if(resizeMode)moveMode=false;updatePanel();document.getElementById('status').textContent=resizeMode?'RESIZE MODE: DRAG A CORNER':'RESIZE MODE OFF';draw()};
+
+document.getElementById('swallowObject').onclick=()=>{
+ if(!selected)return;
+ swallowMode=!swallowMode;
+ if(swallowMode){moveMode=false;resizeMode=false}
+ updatePanel();
+ document.getElementById('status').textContent=swallowMode?'SWALLOW MODE · SELECT A SMALLER OBJECT':'UNIVERSE READY';
+ draw();
+};
+
+document.getElementById('explodeObject').onclick=()=>{
+ if(!selected)return;
+ explodePlanet(selected);
+};
+document.getElementById('deleteObject').onclick=()=>{
+ if(!selected)return;
+ const target=selected;
+ const index=objects.indexOf(target);
+ if(index<0)return;
+ objects.splice(index,1);
+ selected=null;
+ moveMode=false;resizeMode=false;swallowMode=false;
+ document.getElementById('panel').classList.remove('open');
+ document.getElementById('status').textContent=target.name.toUpperCase()+' DELETED';
+ draw();
+};
+function explodePlanet(target){
+ if(!target||!objects.includes(target))return;
+ moveMode=false;resizeMode=false;swallowMode=false;
+ const index=objects.indexOf(target);
+ const origin={x:target.x,y:target.y,r:target.r};
+ const palette=['#fff6c7','#ffd166','#ff9b42','#f45b35','#d9e8ff'];
+ const particles=[];
+ for(let i=0;i<76;i++){
+   const a=Math.random()*Math.PI*2;
+   const speed=origin.r*(.55+Math.random()*2.0);
+   particles.push({x:0,y:0,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,
+     life:1,size:origin.r*(.018+Math.random()*.045),
+     color:palette[Math.floor(Math.random()*palette.length)]});
+ }
+ explosions.push({x:origin.x,y:origin.y,particles});
+ objects.splice(index,1);
+ if(selected===target)selected=null;
+ updatePanel();
+ document.getElementById('status').textContent=target.name.toUpperCase()+' EXPLODED';
+ const duration=1250,started=performance.now();
+ function frame(now){
+   const t=Math.min(1,(now-started)/duration);
+   explosions[explosions.length-1] && particles.forEach(pt=>{
+     pt.x+=pt.vx/60;pt.y+=pt.vy/60;
+     pt.vx*=.975;pt.vy*=.975;pt.life=Math.max(0,1-t);
+   });
+   draw();
+   if(t<1){requestAnimationFrame(frame);return}
+   const i=explosions.findIndex(ex=>ex.particles===particles);
+   if(i>=0)explosions.splice(i,1);
+   draw();
+ }
+ requestAnimationFrame(frame);
+}
+
+function swallowPlanet(big,small){
+ if(!big||!small||big===small||small.r>=big.r){
+   document.getElementById('status').textContent='TARGET MUST BE SMALLER';
+   return false;
+ }
+ swallowMode=false;moveMode=false;resizeMode=false;
+ updatePanel();
+ document.getElementById('status').textContent=big.name.toUpperCase()+' IS SWALLOWING '+small.name.toUpperCase();
+ const start={x:small.x,y:small.y,r:small.r,opacity:1};
+ const end={x:big.x,y:big.y};
+ const bigRadius=big.r;
+ const duration=1900,started=performance.now();
+ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+ function frame(now){
+   const t=Math.min(1,(now-started)/duration),e=ease(t);
+   small.x=start.x+(end.x-start.x)*e;
+   small.y=start.y+(end.y-start.y)*e;
+   small.r=Math.max(1,start.r*(1-.94*e));
+   small.opacity=1-e;
+   big.r=bigRadius*(1+.055*Math.sin(Math.PI*e));
+   draw();
+   if(t<1){requestAnimationFrame(frame);return}
+   const index=objects.indexOf(small);if(index>=0)objects.splice(index,1);
+   big.r=bigRadius*1.035;
+   selected=big;
+   updatePanel();
+   document.getElementById('status').textContent=big.name.toUpperCase()+' SWALLOWED '+small.name.toUpperCase();
+   draw();
+ }
+ requestAnimationFrame(frame);
+ return true;
+}
+
+document.querySelectorAll('[data-expression]').forEach(b=>b.onclick=()=>setExpression(b.dataset.expression));
+document.querySelectorAll('[data-direction]').forEach(b=>b.onclick=()=>setDirection(b.dataset.direction));
+document.getElementById('awaken').onclick=()=>setAwake(true);document.getElementById('sleep').onclick=()=>setAwake(false);
+document.getElementById('realistic').onclick=()=>setMode('realistic');document.getElementById('character').onclick=()=>setMode('character');document.getElementById('close').onclick=()=>{moveMode=false;resizeMode=false;swallowMode=false;document.getElementById('panel').classList.remove('open');draw()};
+function pointerDown(e){
+ const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,p=world(x,y);
+ moved=false;
+ if(resizeMode&&selected){
+   const box=selected.r+18/scale,handles=[[-box,-box],[box,-box],[-box,box],[box,box]];
+   let corner=null,best=Infinity;
+   for(const [hx,hy] of handles){const hp=screen(selected.x+hx,selected.y+hy),dist=Math.hypot(x-hp.x,y-hp.y);if(dist<22&&dist<best){best=dist;corner=[hx,hy]}}
+   if(corner){drag={type:'resize',object:selected};canvas.setPointerCapture(e.pointerId);return}
+ }
+ if(moveMode&&selected&&Math.hypot(p.x-selected.x,p.y-selected.y)<selected.r+18/scale){
+   drag={type:'object',object:selected,offsetX:selected.x-p.x,offsetY:selected.y-p.y};
+   canvas.setPointerCapture(e.pointerId);return;
+ }
+ drag={type:'canvas',x,y,lastX:x,lastY:y};canvas.setPointerCapture(e.pointerId);
+}
+function pointerMove(e){
+ if(!drag)return;
+ const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+ if(drag.type==='resize'){
+   const p=world(x,y),o=drag.object;
+   o.r=Math.max(8,Math.min(900,Math.max(Math.abs(p.x-o.x),Math.abs(p.y-o.y))-18));
+   moved=true;draw();return;
+ }
+ if(drag.type==='object'){
+   const p=world(x,y);drag.object.x=p.x+drag.offsetX;drag.object.y=p.y+drag.offsetY;moved=true;draw();return;
+ }
+ const dx=x-drag.lastX,dy=y-drag.lastY;
+ if(Math.hypot(x-drag.x,y-drag.y)>5)moved=true;
+ if(moved){camX-=dx/scale;camY-=dy/scale;draw()}
+ drag.lastX=x;drag.lastY=y;
+}
+function pointerUp(e){
+ if(!drag)return;
+ if(drag.type==='resize'){
+   document.getElementById('status').textContent='OBJECT RESIZED';draw();drag=null;return;
+ }
+ if(drag.type==='object'){
+   moveMode=false;updatePanel();document.getElementById('status').textContent='OBJECT MOVED';draw();drag=null;return;
+ }
+ if(!moved){
+   const rect=canvas.getBoundingClientRect(),p=world(e.clientX-rect.left,e.clientY-rect.top);
+   let hit=null;for(let i=objects.length-1;i>=0;i--){const o=objects[i];if(Math.hypot(p.x-o.x,p.y-o.y)<o.r+12/scale){hit=o;break}}
+   if(swallowMode&&hit&&hit!==selected){swallowPlanet(selected,hit)}else if(swallowMode&&!hit){document.getElementById('status').textContent='SELECT A SMALLER OBJECT TO SWALLOW'}else if(hit)select(hit);else document.getElementById('panel').classList.remove('open');
+ }
+ drag=null;
+}
+canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('pointercancel',()=>drag=null);
+canvas.addEventListener('wheel',e=>{e.preventDefault();const before=world(e.clientX,e.clientY);scale=Math.max(.25,Math.min(2.8,scale*(e.deltaY<0?1.12:.89)));const after=world(e.clientX,e.clientY);camX+=before.x-after.x;camY+=before.y-after.y;draw()},{passive:false});
+let pinch=null;canvas.addEventListener('touchstart',e=>{if(e.touches.length===2){pinch={dist:Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY),scale}}},{passive:true});canvas.addEventListener('touchmove',e=>{if(e.touches.length===2&&pinch){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);scale=Math.max(.25,Math.min(2.8,pinch.scale*d/pinch.dist));draw()}},{passive:true});canvas.addEventListener('touchend',()=>pinch=null);
+const catalogue=document.getElementById('catalogue'),catalogueSearch=document.getElementById('catalogueSearch');
+document.getElementById('spawn').onclick=()=>{catalogue.classList.add('open');catalogueSearch.value='';filterCatalogue();};
+document.getElementById('catalogueClose').onclick=()=>catalogue.classList.remove('open');
+catalogueSearch.addEventListener('input',filterCatalogue);
+function filterCatalogue(){const q=catalogueSearch.value.trim().toLowerCase();let shown=0;document.querySelectorAll('.catalogue-item').forEach(b=>{const ok=b.dataset.name.toLowerCase().includes(q)||b.textContent.toLowerCase().includes(q);b.style.display=ok?'flex':'none';if(ok)shown++});document.querySelectorAll('.catalogue-section').forEach(section=>{let next=section.nextElementSibling,has=false;while(next&&next.classList.contains('catalogue-grid')){if([...next.querySelectorAll('.catalogue-item')].some(b=>b.style.display!=='none'))has=true;next=next.nextElementSibling;if(next&&next.classList.contains('catalogue-section'))break}section.style.display=has?'block':'none'});document.getElementById('catalogueEmpty').style.display=shown?'none':'block'}
+const extraColors={Europa:'#cbb895',Io:'#c5a34d',Titan:'#bd8548',Ganymede:'#83796f',Titania:'#a3a2a0',Eris:'#c1c1bf',Haumea:'#b89a83',Makemake:'#a75d3e','Red Dwarf':'#c64d36','Blue Giant':'#568eff'};
+
+const diameterEarthUnits={
+ Mercury:.383,Venus:.949,Earth:1,Mars:.532,Jupiter:10.97,Saturn:9.14,Uranus:3.98,Neptune:3.86,
+ Pluto:.186,Ceres:.074,Eris:.182,Haumea:.123,Makemake:.111,
+ Moon:.273,Europa:.245,Io:.286,Titan:.404,Ganymede:.413,Titania:.124,
+ Sun:109,'Red Dwarf':43.6,'Blue Giant':300
+};
+function scaledRadius(name){const earthRadius=110,diameter=diameterEarthUnits[name]||1;return earthRadius*Math.pow(diameter,.35)}
+
+const extraKinds={Pluto:'Dwarf planet',Ceres:'Dwarf planet',Eris:'Dwarf planet',Haumea:'Dwarf planet',Makemake:'Dwarf planet',Europa:'Moon',Io:'Moon',Titan:'Moon',Ganymede:'Moon',Titania:'Moon',Sun:'Star','Red Dwarf':'Star','Blue Giant':'Star',Moon:'Moon'};
+document.querySelectorAll('.catalogue-item').forEach(button=>button.addEventListener('click',()=>{const name=button.dataset.name;const kind=extraKinds[name]||'Planet';const radius=scaledRadius(name);const o=make(name,camX+(Math.random()-.5)*300,camY+(Math.random()-.5)*220,radius,kind);if(extraColors[name])o.color=extraColors[name];catalogue.classList.remove('open');select(o)}));
+document.getElementById('map').onclick=()=>{camX=0;camY=0;scale=1;draw()};document.getElementById('clear').onclick=()=>{if(!confirm('Clear all celestial objects from this universe?'))return;objects.length=0;selected=null;document.getElementById('panel').classList.remove('open');draw()};
+let music=false;document.getElementById('music').onclick=e=>{music=!music;e.currentTarget.classList.toggle('active',music);e.currentTarget.lastChild.textContent=music?'Music on':'Music'};
+addEventListener('resize',resize);resize();draw();
+})();
+</script>
+</body></html>
