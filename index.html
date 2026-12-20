@@ -282,7 +282,8 @@ if(o.awake){
      const yBottom=my+mh*(.49-.12*Math.abs(x/mw));ctx.beginPath();ctx.moveTo(x-tw*.42,yBottom);ctx.lineTo(x+tw*.42,yBottom);ctx.lineTo(x,yBottom-th*.72);ctx.closePath();ctx.fill();
    }
  }
- ctx.restore();
+ ctx.restore(); // Restore the temporary jaw-chewing transform.
+ ctx.restore(); // Restore the planet-face drawing state.
 }
 
 if(['Jupiter','Saturn','Uranus','Neptune'].includes(o.name)){ctx.shadowBlur=0;drawRingHalf(o.name,r,true)}
