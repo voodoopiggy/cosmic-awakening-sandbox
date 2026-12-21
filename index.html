@@ -814,7 +814,7 @@ document.getElementById('openCosmic').onclick=()=>{launcher.style.display='none'
 document.getElementById('openFish').onclick=()=>{launcher.style.display='none';space.style.display='none';document.querySelectorAll('.top,.hint,.bottom,.panel,.catalogue,.crash-panel').forEach(e=>e.style.display='none');fishGame.style.display='block';resizeFish();drawFish();};
 document.getElementById('fishHome').onclick=()=>{fishGame.style.display='none';launcher.style.display='flex';};
 const canvas=document.getElementById('fishCanvas'),ctx=canvas.getContext('2d');
-const species=[['Clownfish','🐠',1,20],['Goldfish','🐟',2,25],['Blue tang','🐟',3,30],['Angelfish','🐠',4,36],['Pufferfish','🐡',5,42],['Lionfish','🐠',6,49],['Barracuda','🐟',7,57],['Great white shark','🦈',8,68],['Whale shark','🦈',9,82]];
+const species=[['Clownfish','🐠',1,20],['Goldfish','🐟',2,25],['Axolotl','🦎',2,25],['Blue tang','🐟',3,30],['Angelfish','🐠',4,36],['Pufferfish','🐡',5,42],['Lionfish','🐠',6,49],['Barracuda','🐟',7,57],['Great white shark','🦈',8,68],['Whale shark','🦈',9,82]];
 let fish=[],cam={x:0,y:0,z:1},selected=null,drag=null,last=null,pan=null;
 const world={w:12000,h:9000};
 function resizeFish(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);drawFish();}
@@ -827,7 +827,7 @@ fish.forEach(f=>{const p=screen(f.x,f.y),r=f.r*cam.z;if(p.x<-r*2||p.x>innerWidth
 const prey=fish.some(other=>other!==f&&other.size<f.size&&Math.hypot(other.x-f.x,other.y-f.y)<f.r*2.7+other.r*1.15);
 const targetMouth=prey?1:0;f.mouth=(f.mouth||0)+(targetMouth-(f.mouth||0))*.24;
 ctx.save();ctx.translate(p.x,p.y);ctx.rotate(f.angle||0);
-const palette={'Clownfish':['#f28b35','#fff0d5'],'Goldfish':['#efa52d','#ffdb76'],'Blue tang':['#287fc4','#f1d84b'],'Angelfish':['#e5c96c','#f6f0d6'],'Pufferfish':['#d7b94e','#f3e4a3'],'Lionfish':['#bd6947','#f3d5ad'],'Barracuda':['#8babb5','#d7e8e9'],'Great white shark':['#829aa7','#e8eff0'],'Whale shark':['#426d91','#b8d2dc']};
+const palette={'Clownfish':['#f28b35','#fff0d5'],'Goldfish':['#efa52d','#ffdb76'],'Blue tang':['#287fc4','#f1d84b'],'Angelfish':['#e5c96c','#f6f0d6'],'Pufferfish':['#d7b94e','#f3e4a3'],'Lionfish':['#bd6947','#f3d5ad'],'Barracuda':['#8babb5','#d7e8e9'],'Great white shark':['#829aa7','#e8eff0'],'Whale shark':['#426d91','#b8d2dc'],'Axolotl':['#e99dbb','#f8d9e6']};
 const colors=palette[f.name]||['#4ba6bd','#d9f4f5'];ctx.fillStyle=colors[0];ctx.strokeStyle='#092c40';ctx.lineWidth=Math.max(1,r*.055);
 ctx.beginPath();ctx.moveTo(-r*.62,0);ctx.lineTo(-r*1.22,-r*.62);ctx.lineTo(-r*1.12,0);ctx.lineTo(-r*1.22,r*.62);ctx.closePath();ctx.fill();ctx.stroke();
 ctx.beginPath();ctx.ellipse(0,0,r*.9,r*.53,0,0,Math.PI*2);ctx.fill();ctx.stroke();
