@@ -883,6 +883,8 @@ document.getElementById('fishCatalogueClose').onclick=()=>document.getElementByI
 document.getElementById('fishChoices').innerHTML=species.map((s,i)=>'<button class="fish-choice" data-i="'+i+'"><span>'+s[1]+'</span>'+s[0]+'<br><small>Size '+s[2]+'</small></button>').join('');
 document.getElementById('fishChoices').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;addFish(species[+b.dataset.i]);document.getElementById('fishCatalogue').style.display='none';});
 document.getElementById('fishZoomIn').onclick=()=>{cam.z=Math.min(3.2,cam.z*1.25);drawFish();};document.getElementById('fishZoomOut').onclick=()=>{cam.z=Math.max(.25,cam.z/1.25);drawFish();};document.getElementById('fishReset').onclick=()=>{cam={x:0,y:0,z:1};drawFish();};
+function animateFish(){if(fishGame.style.display!=='none')drawFish();requestAnimationFrame(animateFish);}
+requestAnimationFrame(animateFish);
 addEventListener('resize',resizeFish);resizeFish();
 })();
 </script>
