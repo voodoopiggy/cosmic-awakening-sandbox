@@ -828,15 +828,39 @@ const prey=fish.some(other=>other!==f&&other.size<f.size&&Math.hypot(other.x-f.x
 const targetMouth=prey?1:0;f.mouth=(f.mouth||0)+(targetMouth-(f.mouth||0))*.24;
 ctx.save();ctx.translate(p.x,p.y);const fishAngle=f.angle||0;const facingLeft=Math.cos(fishAngle)<0;if(facingLeft)ctx.scale(-1,1);ctx.rotate(facingLeft?(fishAngle>0?fishAngle-Math.PI:fishAngle+Math.PI):fishAngle);
 const palette={'Clownfish':['#f28b35','#fff0d5'],'Goldfish':['#efa52d','#ffdb76'],'Blue tang':['#287fc4','#f1d84b'],'Angelfish':['#e5c96c','#f6f0d6'],'Pufferfish':['#d7b94e','#f3e4a3'],'Lionfish':['#bd6947','#f3d5ad'],'Barracuda':['#8babb5','#d7e8e9'],'Great white shark':['#829aa7','#e8eff0'],'Whale shark':['#426d91','#b8d2dc'],'Axolotl':['#e99dbb','#f8d9e6']};
-const colors=palette[f.name]||['#4ba6bd','#d9f4f5'];ctx.fillStyle=colors[0];ctx.strokeStyle='#092c40';ctx.lineWidth=Math.max(1,r*.055);
-ctx.beginPath();ctx.moveTo(-r*.62,0);ctx.lineTo(-r*1.22,-r*.62);ctx.lineTo(-r*1.12,0);ctx.lineTo(-r*1.22,r*.62);ctx.closePath();ctx.fill();ctx.stroke();
-ctx.beginPath();ctx.ellipse(0,0,r*.9,r*.53,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-ctx.fillStyle=colors[1];ctx.beginPath();ctx.ellipse(r*.05,r*.12,r*.5,r*.34,0,0,Math.PI*2);ctx.fill();
-ctx.fillStyle='#092c40';ctx.beginPath();ctx.arc(r*.55,-r*.17,Math.max(1.5,r*.075),0,Math.PI*2);ctx.fill();
-ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(r*.57,-r*.19,Math.max(.7,r*.027),0,Math.PI*2);ctx.fill();
-ctx.fillStyle=colors[0];ctx.beginPath();ctx.moveTo(-r*.12,-r*.48);ctx.lineTo(r*.12,-r*.88);ctx.lineTo(r*.38,-r*.45);ctx.closePath();ctx.fill();ctx.stroke();
-ctx.fillStyle='#08283b';ctx.beginPath();ctx.moveTo(r*.78,-r*.12);ctx.lineTo(r*(1.04+.2*f.mouth),0);ctx.lineTo(r*.78,r*.12);ctx.closePath();ctx.fill();
-if(f.mouth>.08){ctx.strokeStyle='#ffe7c8';ctx.lineWidth=Math.max(1,r*.045);ctx.beginPath();ctx.moveTo(r*.76,0);ctx.lineTo(r*(1.02+.2*f.mouth),0);ctx.stroke();}
+const colors=palette[f.name]||['#4ba6bd','#d9f4f5'];ctx.fillStyle=colors[0];ctx.strokeStyle='#092c40';ctx.lineWidth=Math.max(1,r*.055);ctx.lineJoin='round';ctx.lineCap='round';
+if(f.name==='Axolotl'){
+  // Broad tail fin and soft, rounded body.
+  ctx.fillStyle='#e99dbb';ctx.beginPath();ctx.moveTo(-r*.55,0);ctx.quadraticCurveTo(-r*1.18,-r*.12,-r*1.32,-r*.58);ctx.quadraticCurveTo(-r*1.12,0,-r*1.32,r*.58);ctx.quadraticCurveTo(-r*.95,r*.18,-r*.55,0);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#e99dbb';ctx.beginPath();ctx.ellipse(0,0,r*.82,r*.43,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  // Four tiny legs.
+  for(const side of [-1,1])for(const x of [-.35,.38]){ctx.beginPath();ctx.moveTo(r*x,r*.24*side);ctx.lineTo(r*(x+.06),r*.55*side);ctx.lineTo(r*(x+.22),r*.58*side);ctx.stroke();}
+  // External feathery gills on both sides of the head.
+  for(const side of [-1,1]){for(let i=0;i<3;i++){const gx=r*(.48+i*.12),gy=side*r*.08;ctx.strokeStyle='#b94f83';ctx.lineWidth=Math.max(1.4,r*.065);ctx.beginPath();ctx.moveTo(gx,gy);ctx.quadraticCurveTo(gx+r*.18,gy+side*r*.24,gx+r*(.12+i*.025),gy+side*r*(.43+i*.035));ctx.stroke();ctx.strokeStyle='#f4b5d0';ctx.lineWidth=Math.max(1,r*.035);ctx.beginPath();ctx.moveTo(gx+r*.04,gy+side*r*.1);ctx.lineTo(gx+r*.2,gy+side*r*.18);ctx.moveTo(gx+r*.07,gy+side*r*.2);ctx.lineTo(gx+r*.23,gy+side*r*.29);ctx.stroke();}}
+  ctx.fillStyle='#f8d9e6';ctx.beginPath();ctx.ellipse(r*.1,r*.12,r*.48,r*.24,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#092c40';ctx.beginPath();ctx.arc(r*.55,-r*.13,Math.max(1.8,r*.075),0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(r*.57,-r*.15,Math.max(.8,r*.028),0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#08283b';ctx.beginPath();ctx.moveTo(r*.7,-r*.07);ctx.lineTo(r*(.88+.13*f.mouth),0);ctx.lineTo(r*.7,r*.07);ctx.closePath();ctx.fill();
+}else if(f.name==='Clownfish'){
+  // Fan tail and rounded orange body.
+  ctx.fillStyle='#f28b35';ctx.beginPath();ctx.moveTo(-r*.62,0);ctx.lineTo(-r*1.2,-r*.55);ctx.lineTo(-r*1.12,0);ctx.lineTo(-r*1.2,r*.55);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.ellipse(0,0,r*.88,r*.53,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  // Three curved white bands with dark edging, clipped to the body silhouette.
+  ctx.save();ctx.beginPath();ctx.ellipse(0,0,r*.86,r*.51,0,0,Math.PI*2);ctx.clip();
+  for(const x of [-.42,.12,.58]){ctx.strokeStyle='#172b34';ctx.lineWidth=r*.2;ctx.beginPath();ctx.ellipse(r*x,0,r*.16,r*.62,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#fff0d5';ctx.lineWidth=r*.13;ctx.stroke();}
+  ctx.restore();
+  ctx.fillStyle='#f28b35';ctx.beginPath();ctx.moveTo(-r*.08,-r*.48);ctx.lineTo(r*.1,-r*.83);ctx.lineTo(r*.38,-r*.45);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-r*.08,r*.45);ctx.lineTo(r*.12,r*.72);ctx.lineTo(r*.38,r*.45);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#092c40';ctx.beginPath();ctx.arc(r*.58,-r*.17,Math.max(1.8,r*.075),0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(r*.6,-r*.19,Math.max(.8,r*.028),0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#08283b';ctx.beginPath();ctx.moveTo(r*.78,-r*.1);ctx.lineTo(r*(1.02+.16*f.mouth),0);ctx.lineTo(r*.78,r*.1);ctx.closePath();ctx.fill();
+}else{
+  ctx.beginPath();ctx.moveTo(-r*.62,0);ctx.lineTo(-r*1.22,-r*.62);ctx.lineTo(-r*1.12,0);ctx.lineTo(-r*1.22,r*.62);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.ellipse(0,0,r*.9,r*.53,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle=colors[1];ctx.beginPath();ctx.ellipse(r*.05,r*.12,r*.5,r*.34,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#092c40';ctx.beginPath();ctx.arc(r*.55,-r*.17,Math.max(1.5,r*.075),0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(r*.57,-r*.19,Math.max(.7,r*.027),0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=colors[0];ctx.beginPath();ctx.moveTo(-r*.12,-r*.48);ctx.lineTo(r*.12,-r*.88);ctx.lineTo(r*.38,-r*.45);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#08283b';ctx.beginPath();ctx.moveTo(r*.78,-r*.12);ctx.lineTo(r*(1.04+.2*f.mouth),0);ctx.lineTo(r*.78,r*.12);ctx.closePath();ctx.fill();
+}
 if(f===selected){ctx.strokeStyle='#e9fbff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,r*1.3,0,Math.PI*2);ctx.stroke();}
 ctx.restore();});
 }
