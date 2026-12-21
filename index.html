@@ -830,28 +830,36 @@ ctx.save();ctx.translate(p.x,p.y);const fishAngle=f.angle||0;const facingLeft=Ma
 const palette={'Clownfish':['#f28b35','#fff0d5'],'Goldfish':['#efa52d','#ffdb76'],'Blue tang':['#287fc4','#f1d84b'],'Angelfish':['#e5c96c','#f6f0d6'],'Pufferfish':['#d7b94e','#f3e4a3'],'Lionfish':['#bd6947','#f3d5ad'],'Barracuda':['#8babb5','#d7e8e9'],'Great white shark':['#829aa7','#e8eff0'],'Whale shark':['#426d91','#b8d2dc'],'Axolotl':['#e99dbb','#f8d9e6']};
 const colors=palette[f.name]||['#4ba6bd','#d9f4f5'];ctx.fillStyle=colors[0];ctx.strokeStyle='#092c40';ctx.lineWidth=Math.max(1,r*.055);ctx.lineJoin='round';ctx.lineCap='round';
 if(f.name==='Axolotl'){
-  // Broad tail fin and soft, rounded body.
-  ctx.fillStyle='#e99dbb';ctx.beginPath();ctx.moveTo(-r*.55,0);ctx.quadraticCurveTo(-r*1.18,-r*.12,-r*1.32,-r*.58);ctx.quadraticCurveTo(-r*1.12,0,-r*1.32,r*.58);ctx.quadraticCurveTo(-r*.95,r*.18,-r*.55,0);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#e99dbb';ctx.beginPath();ctx.ellipse(0,0,r*.82,r*.43,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-  // Four tiny legs.
-  for(const side of [-1,1])for(const x of [-.35,.38]){ctx.beginPath();ctx.moveTo(r*x,r*.24*side);ctx.lineTo(r*(x+.06),r*.55*side);ctx.lineTo(r*(x+.22),r*.58*side);ctx.stroke();}
-  // External feathery gills on both sides of the head.
-  for(const side of [-1,1]){for(let i=0;i<3;i++){const gx=r*(.48+i*.12),gy=side*r*.08;ctx.strokeStyle='#b94f83';ctx.lineWidth=Math.max(1.4,r*.065);ctx.beginPath();ctx.moveTo(gx,gy);ctx.quadraticCurveTo(gx+r*.18,gy+side*r*.24,gx+r*(.12+i*.025),gy+side*r*(.43+i*.035));ctx.stroke();ctx.strokeStyle='#f4b5d0';ctx.lineWidth=Math.max(1,r*.035);ctx.beginPath();ctx.moveTo(gx+r*.04,gy+side*r*.1);ctx.lineTo(gx+r*.2,gy+side*r*.18);ctx.moveTo(gx+r*.07,gy+side*r*.2);ctx.lineTo(gx+r*.23,gy+side*r*.29);ctx.stroke();}}
-  ctx.fillStyle='#f8d9e6';ctx.beginPath();ctx.ellipse(r*.1,r*.12,r*.48,r*.24,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#092c40';ctx.beginPath();ctx.arc(r*.55,-r*.13,Math.max(1.8,r*.075),0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(r*.57,-r*.15,Math.max(.8,r*.028),0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#08283b';ctx.beginPath();ctx.moveTo(r*.7,-r*.07);ctx.lineTo(r*(.88+.13*f.mouth),0);ctx.lineTo(r*.7,r*.07);ctx.closePath();ctx.fill();
+  // Smooth, elongated axolotl silhouette with a broad flowing tail.
+  ctx.fillStyle='#d98f82';ctx.beginPath();ctx.moveTo(-r*.38,-r*.22);ctx.quadraticCurveTo(-r*.92,-r*.28,-r*1.55,-r*.62);ctx.quadraticCurveTo(-r*1.38,-r*.12,-r*1.65,r*.12);ctx.quadraticCurveTo(-r*1.08,r*.2,-r*.48,r*.34);ctx.quadraticCurveTo(-r*.05,r*.62,r*.55,r*.42);ctx.quadraticCurveTo(r*1.08,r*.3,r*.98,0);ctx.quadraticCurveTo(r*1.05,-r*.42,r*.52,-r*.48);ctx.closePath();ctx.fill();ctx.stroke();
+  // Soft lighter back and belly shading.
+  ctx.fillStyle='#efb0aa';ctx.beginPath();ctx.moveTo(-r*1.42,-r*.43);ctx.quadraticCurveTo(-r*.65,-r*.72,r*.42,-r*.43);ctx.quadraticCurveTo(r*.95,-r*.28,r*.94,-r*.02);ctx.quadraticCurveTo(r*.18,-r*.28,-r*.52,-r*.16);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#c87970';ctx.beginPath();ctx.moveTo(-r*.5,r*.27);ctx.quadraticCurveTo(r*.05,r*.66,r*.55,r*.4);ctx.quadraticCurveTo(r*.15,r*.48,-r*.5,r*.27);ctx.fill();
+  // Four short legs, two pairs.
+  ctx.strokeStyle='#d98f82';ctx.lineWidth=Math.max(2,r*.09);ctx.lineCap='round';
+  for(const x of [-.25,.55])for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(r*x,r*.27*side);ctx.quadraticCurveTo(r*(x-.05),r*.55*side,r*(x-.2),r*.67*side);ctx.moveTo(r*(x-.2),r*.67*side);ctx.lineTo(r*(x-.34),r*.73*side);ctx.moveTo(r*(x-.2),r*.67*side);ctx.lineTo(r*(x-.12),r*.79*side);ctx.moveTo(r*(x-.2),r*.67*side);ctx.lineTo(r*(x-.28),r*.82*side);ctx.stroke();}
+  // Three feathery external gills on each side of the head.
+  for(const side of [-1,1])for(let i=0;i<3;i++){const gx=r*(.42+i*.13),gy=side*r*.05;ctx.strokeStyle='#b94c62';ctx.lineWidth=Math.max(2,r*.065);ctx.beginPath();ctx.moveTo(gx,gy);ctx.quadraticCurveTo(gx+r*.16,gy+side*r*.24,gx+r*(.1+i*.045),gy+side*r*(.53+i*.025));ctx.stroke();for(let j=0;j<5;j++){const t=j/5;const px=gx+r*(.06+t*.12),py=gy+side*r*(.12+t*.36);ctx.lineWidth=Math.max(1,r*.025);ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+r*.11,py+side*r*.11);ctx.stroke();}}
+  ctx.fillStyle='#eaa69f';ctx.beginPath();ctx.ellipse(r*.57,-r*.03,r*.42,r*.36,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#101820';ctx.beginPath();ctx.arc(r*.72,-r*.13,Math.max(2,r*.065),0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(r*.74,-r*.15,Math.max(.8,r*.022),0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#995d59';ctx.lineWidth=Math.max(1,r*.025);ctx.beginPath();ctx.quadraticCurveTo(r*.72,r*.25,r*.96,r*.16);ctx.stroke();
+  // Animated mouth opens towards smaller prey.
+  ctx.fillStyle='#572d38';ctx.beginPath();ctx.moveTo(r*.88,r*.04);ctx.lineTo(r*(1.04+.14*f.mouth),r*.1);ctx.lineTo(r*.9,r*.16);ctx.closePath();ctx.fill();
 }else if(f.name==='Clownfish'){
-  // Fan tail and rounded orange body.
-  ctx.fillStyle='#f28b35';ctx.beginPath();ctx.moveTo(-r*.62,0);ctx.lineTo(-r*1.2,-r*.55);ctx.lineTo(-r*1.12,0);ctx.lineTo(-r*1.2,r*.55);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.beginPath();ctx.ellipse(0,0,r*.88,r*.53,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-  // Three curved white bands with dark edging, clipped to the body silhouette.
-  ctx.save();ctx.beginPath();ctx.ellipse(0,0,r*.86,r*.51,0,0,Math.PI*2);ctx.clip();
-  for(const x of [-.42,.12,.58]){ctx.strokeStyle='#172b34';ctx.lineWidth=r*.2;ctx.beginPath();ctx.ellipse(r*x,0,r*.16,r*.62,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#fff0d5';ctx.lineWidth=r*.13;ctx.stroke();}
+  // Rounded orange clownfish with distinct three white, dark-edged bands.
+  ctx.fillStyle='#ed7628';ctx.beginPath();ctx.moveTo(-r*.58,0);ctx.quadraticCurveTo(-r*1.05,-r*.2,-r*1.12,-r*.58);ctx.quadraticCurveTo(-r*.62,-r*.72,-r*.48,-r*.48);ctx.lineTo(-r*.38,-r*.4);ctx.quadraticCurveTo(r*.18,-r*.68,r*.72,-r*.32);ctx.quadraticCurveTo(r*1.02,-r*.12,r*1.04,0);ctx.quadraticCurveTo(r*.92,r*.34,r*.48,r*.46);ctx.quadraticCurveTo(-r*.12,r*.62,-r*.58,r*.35);ctx.closePath();ctx.fill();ctx.stroke();
+  // Tail fin.
+  ctx.fillStyle='#ed7628';ctx.beginPath();ctx.moveTo(-r*.55,0);ctx.quadraticCurveTo(-r*.95,-r*.38,-r*1.18,-r*.55);ctx.quadraticCurveTo(-r*1.1,0,-r*1.18,r*.55);ctx.quadraticCurveTo(-r*.82,r*.36,-r*.55,0);ctx.fill();ctx.stroke();
+  // White bands with bold black borders, clipped to the body.
+  ctx.save();ctx.beginPath();ctx.ellipse(r*.18,0,r*.83,r*.48,0,0,Math.PI*2);ctx.clip();
+  for(const x of [-.42,.18,.68]){ctx.strokeStyle='#151515';ctx.lineWidth=r*.2;ctx.beginPath();ctx.ellipse(r*x,0,r*.15,r*.63,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#fff5e8';ctx.lineWidth=r*.135;ctx.stroke();}
   ctx.restore();
-  ctx.fillStyle='#f28b35';ctx.beginPath();ctx.moveTo(-r*.08,-r*.48);ctx.lineTo(r*.1,-r*.83);ctx.lineTo(r*.38,-r*.45);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.beginPath();ctx.moveTo(-r*.08,r*.45);ctx.lineTo(r*.12,r*.72);ctx.lineTo(r*.38,r*.45);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle='#092c40';ctx.beginPath();ctx.arc(r*.58,-r*.17,Math.max(1.8,r*.075),0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(r*.6,-r*.19,Math.max(.8,r*.028),0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#08283b';ctx.beginPath();ctx.moveTo(r*.78,-r*.1);ctx.lineTo(r*(1.02+.16*f.mouth),0);ctx.lineTo(r*.78,r*.1);ctx.closePath();ctx.fill();
+  // Dorsal and lower fins.
+  ctx.fillStyle='#f28a36';ctx.beginPath();ctx.moveTo(-r*.2,-r*.43);ctx.quadraticCurveTo(r*.12,-r*.9,r*.55,-r*.48);ctx.quadraticCurveTo(r*.16,-r*.56,-r*.2,-r*.43);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-r*.15,r*.43);ctx.quadraticCurveTo(r*.05,r*.82,r*.46,r*.47);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#101820';ctx.beginPath();ctx.arc(r*.72,-r*.14,Math.max(2,r*.065),0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(r*.74,-r*.16,Math.max(.8,r*.022),0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#572d20';ctx.beginPath();ctx.moveTo(r*.91,-r*.07);ctx.lineTo(r*(1.04+.14*f.mouth),r*.02);ctx.lineTo(r*.91,r*.1);ctx.closePath();ctx.fill();
+}
 }else{
   ctx.beginPath();ctx.moveTo(-r*.62,0);ctx.lineTo(-r*1.22,-r*.62);ctx.lineTo(-r*1.12,0);ctx.lineTo(-r*1.22,r*.62);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.ellipse(0,0,r*.9,r*.53,0,0,Math.PI*2);ctx.fill();ctx.stroke();
