@@ -826,7 +826,7 @@ for(let i=0;i<110;i++){const x=((i*997+Math.floor(cam.x/130)*37)%world.w),y=((i*
 fish.forEach(f=>{const p=screen(f.x,f.y),r=f.r*cam.z;if(p.x<-r*2||p.x>innerWidth+r*2||p.y<-r*2||p.y>innerHeight+r*2)return;
 const prey=fish.some(other=>other!==f&&other.size<f.size&&Math.hypot(other.x-f.x,other.y-f.y)<f.r*2.7+other.r*1.15);
 const targetMouth=prey?1:0;f.mouth=(f.mouth||0)+(targetMouth-(f.mouth||0))*.24;
-ctx.save();ctx.translate(p.x,p.y);ctx.rotate(f.angle||0);
+ctx.save();ctx.translate(p.x,p.y);const fishAngle=f.angle||0;const facingLeft=Math.cos(fishAngle)<0;if(facingLeft)ctx.scale(-1,1);ctx.rotate(facingLeft?(fishAngle>0?fishAngle-Math.PI:fishAngle+Math.PI):fishAngle);
 const palette={'Clownfish':['#f28b35','#fff0d5'],'Goldfish':['#efa52d','#ffdb76'],'Blue tang':['#287fc4','#f1d84b'],'Angelfish':['#e5c96c','#f6f0d6'],'Pufferfish':['#d7b94e','#f3e4a3'],'Lionfish':['#bd6947','#f3d5ad'],'Barracuda':['#8babb5','#d7e8e9'],'Great white shark':['#829aa7','#e8eff0'],'Whale shark':['#426d91','#b8d2dc'],'Axolotl':['#e99dbb','#f8d9e6']};
 const colors=palette[f.name]||['#4ba6bd','#d9f4f5'];ctx.fillStyle=colors[0];ctx.strokeStyle='#092c40';ctx.lineWidth=Math.max(1,r*.055);
 ctx.beginPath();ctx.moveTo(-r*.62,0);ctx.lineTo(-r*1.22,-r*.62);ctx.lineTo(-r*1.12,0);ctx.lineTo(-r*1.22,r*.62);ctx.closePath();ctx.fill();ctx.stroke();
