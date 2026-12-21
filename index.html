@@ -394,7 +394,7 @@ document.getElementById('devourPlanet').onclick=()=>{
  updatePanel();document.getElementById('status').textContent=devourMode?'PATRICIA HUNGRY · SELECT A PLANET TO DEVOUR':'PATRICIA · DEVOUR MODE OFF';draw();
 };
 function devourPlanet(creature,target){
- if(!creature||creature.name!=='Patricia'||!target||target===creature||!objects.includes(target)||!objects.includes(creature)||creature.devouring)return;
+ if(!creature||creature.name!=='Patricia'||!target||target===creature||target.kind!=='Planet'||!objects.includes(target)||!objects.includes(creature)||creature.devouring){document.getElementById('status').textContent='PATRICIA CAN ONLY DEVO​​UR A PLANET';return;}
  devourMode=false;moveMode=false;resizeMode=false;swallowMode=false;creature.devouring=true;updatePanel();
  const a={creature,target,sx:target.x,sy:target.y,sr:target.r,t:0};devourAnimations.push(a);
  selected=creature;updatePanel();document.getElementById('status').textContent='PATRICIA’S TENTACLES REACH FOR '+target.name.toUpperCase();
