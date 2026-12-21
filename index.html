@@ -394,7 +394,7 @@ document.getElementById('devourPlanet').onclick=()=>{
  updatePanel();document.getElementById('status').textContent=devourMode?'PATRICIA HUNGRY · SELECT A PLANET TO DEVOUR':'PATRICIA · DEVOUR MODE OFF';draw();
 };
 function devourPlanet(creature,target){
- if(!creature||creature.name!=='Patricia'||!target||target===creature||target.kind!=='Planet'||!objects.includes(target)||!objects.includes(creature)||creature.devouring){document.getElementById('status').textContent='PATRICIA CAN ONLY DEVO​​UR A PLANET';return;}
+ if(!creature||creature.name!=='Patricia'||!target||target===creature||String(target.kind).toLowerCase()!=='planet'||!objects.includes(target)||!objects.includes(creature)||creature.devouring){document.getElementById('status').textContent='PATRICIA CAN ONLY DEVO​​UR PLANETS';return;}
  devourMode=false;moveMode=false;resizeMode=false;swallowMode=false;creature.devouring=true;updatePanel();
  const a={creature,target,sx:target.x,sy:target.y,sr:target.r,t:0};devourAnimations.push(a);
  selected=creature;updatePanel();document.getElementById('status').textContent='PATRICIA’S TENTACLES REACH FOR '+target.name.toUpperCase();
@@ -575,7 +575,13 @@ function pointerUp(e){
  if(!moved){
    const rect=canvas.getBoundingClientRect(),p=world(e.clientX-rect.left,e.clientY-rect.top);
    let hit=null;for(let i=objects.length-1;i>=0;i--){const o=objects[i];if(Math.hypot(p.x-o.x,p.y-o.y)<o.r+12/scale){hit=o;break}}
-   if(devourMode&&hit&&hit!==selected){devourPlanet(selected,hit)}else if(devourMode&&!hit){document.getElementById('status').textContent='SELECT A PLANET FOR PATRICIA TO DEVO​​UR'}else if(swallowMode&&hit&&hit!==selected){swallowPlanet(selected,hit)}else if(swallowMode&&!hit){document.getElementById('status').textContent='SELECT A SMALLER OBJECT TO SWALLOW'}else if(hit)select(hit);else document.getElementById('panel').classList.remove('open');
+   if(devourMode){
+     if(!selected||selected.name!=='Patricia'){devourMode=false;document.getElementById('status').textContent='SELECT PATRICIA FIRST';updatePanel();}
+     else if(!hit){document.getElementById('status').textContent='TAP THE CENTRE OF A PLANET TO DEVOUR IT';}
+     else if(hit===selected){document.getElementById('status').textContent='SELECT A DIFFERENT PLANET';}
+     else if(String(hit.kind).toLowerCase()!=='planet'){document.getElementById('status').textContent='PATRICIA CAN ONLY DEVO​​UR PLANETS';}
+     else{devourPlanet(selected,hit);}
+   }else if(swallowMode&&hit&&hit!==selected){swallowPlanet(selected,hit)}else if(swallowMode&&!hit){document.getElementById('status').textContent='SELECT A SMALLER OBJECT TO SWALLOW'}else if(hit)select(hit);else document.getElementById('panel').classList.remove('open');
  }
  drag=null;
 }
