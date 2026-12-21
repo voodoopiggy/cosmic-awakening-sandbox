@@ -39,7 +39,7 @@
 <canvas id="space"></canvas>
 <div class="top"><div class="brand">COSMIC AWAKENING<small>2D SANDBOX · STAGE 1</small></div><div class="status" id="status">UNIVERSE READY</div></div>
 <div class="hint">Drag to move around · Scroll or pinch to zoom · Tap an object to select</div>
-<div class="panel" id="panel"><button class="close" id="close">×</button><div class="eyebrow">Object controls</div><h2 id="objectName">No object selected</h2><div class="section" id="patriciaSection" style="display:none">PATRICIA</div><div class="grid" id="patriciaControls" style="display:none"><button class="tile" id="devourPlanet">Tentacles · Devour a planet</button></div><div class="section" id="blackHoleSection" style="display:none">BLACK HOLE</div><div class="grid" id="blackHoleControls" style="display:none"><button class="tile" id="activateBlackHole">◉ Activate black hole</button></div><div class="section">AWAKENING</div><div class="grid"><button class="tile" id="awaken">☀ Awaken</button><button class="tile selected" id="sleep">☾ Sleep</button></div><div class="section">MOVEMENT</div><div class="grid"><button class="tile" id="moveObject">↗ Move object</button><button class="tile" id="resizeObject">↔ Resize object</button></div><div class="section">ROTATION</div><div class="grid"><button class="tile" id="rotateLeft">↶ Rotate left</button><button class="tile" id="rotateRight">↷ Rotate right</button><button class="tile" id="autoRotate">⟳ Auto rotate: Off</button><button class="tile" id="rotationSpeed">Speed: Normal</button></div><div class="section">INTERACTION</div><div class="grid"><button class="tile" id="swallowObject">◉ Swallow smaller object</button><button class="tile" id="explodeObject">✹ Explode object</button></div><div class="section">OBJECT MANAGEMENT</div><div class="grid"><button class="tile" id="pluckObject">✋ Pluck object</button><button class="tile" id="deleteObject">✕ Delete object</button></div><div class="section">LOOK DIRECTION</div><div class="grid"><button class="tile selected" data-direction="forward">Forward</button><button class="tile" data-direction="left">Look Left</button><button class="tile" data-direction="right">Look Right</button></div><div class="section">EXPRESSIONS</div><div class="grid"><button class="tile selected" data-expression="awake">Awake</button><button class="tile" data-expression="neutral">Neutral</button><button class="tile" data-expression="frown">Frown</button><button class="tile" data-expression="dead">Dead</button><button class="tile" data-expression="angry">Angry</button></div><div class="section">APPEARANCE</div><div class="grid"><button class="tile selected" id="realistic">Realistic</button><button class="tile" id="character">Character</button></div><div class="section">OBJECT</div><div class="meta" id="objectInfo">Select a celestial object in the universe to inspect it.</div><div class="pill">Realistic is the default</div></div>
+<div class="panel" id="panel"><button class="close" id="close">×</button><div class="eyebrow">Object controls</div><h2 id="objectName">No object selected</h2><div class="section" id="patriciaSection" style="display:none">PATRICIA</div><div class="grid" id="patriciaControls" style="display:none"><button class="tile" id="devourPlanet">Tentacles · Devour a planet</button></div><div class="section" id="sunSection" style="display:none">SUN</div><div class="grid" id="sunControls" style="display:none"><button class="tile" id="solarFlare">☀ Send out solar flare</button></div><div class="section" id="blackHoleSection" style="display:none">BLACK HOLE</div><div class="grid" id="blackHoleControls" style="display:none"><button class="tile" id="activateBlackHole">◉ Activate black hole</button></div><div class="section">AWAKENING</div><div class="grid"><button class="tile" id="awaken">☀ Awaken</button><button class="tile selected" id="sleep">☾ Sleep</button></div><div class="section">MOVEMENT</div><div class="grid"><button class="tile" id="moveObject">↗ Move object</button><button class="tile" id="resizeObject">↔ Resize object</button></div><div class="section">ROTATION</div><div class="grid"><button class="tile" id="rotateLeft">↶ Rotate left</button><button class="tile" id="rotateRight">↷ Rotate right</button><button class="tile" id="autoRotate">⟳ Auto rotate: Off</button><button class="tile" id="rotationSpeed">Speed: Normal</button></div><div class="section">INTERACTION</div><div class="grid"><button class="tile" id="swallowObject">◉ Swallow smaller object</button><button class="tile" id="explodeObject">✹ Explode object</button></div><div class="section">OBJECT MANAGEMENT</div><div class="grid"><button class="tile" id="pluckObject">✋ Pluck object</button><button class="tile" id="deleteObject">✕ Delete object</button></div><div class="section">LOOK DIRECTION</div><div class="grid"><button class="tile selected" data-direction="forward">Forward</button><button class="tile" data-direction="left">Look Left</button><button class="tile" data-direction="right">Look Right</button></div><div class="section">EXPRESSIONS</div><div class="grid"><button class="tile selected" data-expression="awake">Awake</button><button class="tile" data-expression="neutral">Neutral</button><button class="tile" data-expression="frown">Frown</button><button class="tile" data-expression="dead">Dead</button><button class="tile" data-expression="angry">Angry</button></div><div class="section">APPEARANCE</div><div class="grid"><button class="tile selected" id="realistic">Realistic</button><button class="tile" id="character">Character</button></div><div class="section">OBJECT</div><div class="meta" id="objectInfo">Select a celestial object in the universe to inspect it.</div><div class="pill">Realistic is the default</div></div>
 
 <div class="catalogue" id="catalogue" role="dialog" aria-modal="true" aria-label="Spawn catalogue">
  <div class="catalogue-head"><h2>SPAWN OBJECTS</h2><button class="catalogue-close" id="catalogueClose" aria-label="Close catalogue">×</button></div>
@@ -93,7 +93,7 @@
 <script>
 (()=>{
 const canvas=document.getElementById('space'),ctx=canvas.getContext('2d');let w=0,h=0,dpr=1,scale=1,camX=0,camY=0,drag=null,moved=false,selected=null,moveMode=false,resizeMode=false,swallowMode=false,devourMode=false,drawQueued=false;
-const pluckAnimations=[];const blackHoleAnimations=[];const devourAnimations=[];
+const pluckAnimations=[];const blackHoleAnimations=[];const devourAnimations=[];let solarFlare=null;const magneticallyProtected=new Set(['Earth','Jupiter','Saturn','Uranus','Neptune']);
 const crashSelection=new Set();let crashMode=false,crashRunning=false;
 const palette={Mercury:'#99999a',Venus:'#d8c9a8',Earth:'#2870b8',Mars:'#a9583e',Jupiter:'#c7a47b',Saturn:'#d8c69e',Uranus:'#8bd0d5',Neptune:'#416cc6',Pluto:'#8a8792',Ceres:'#9e876e',Moon:'#aaaeb4',Sun:'#ffb83f'};
 const objects=[];const explosions=[];
@@ -361,7 +361,27 @@ function renderFrame(){ctx.clearRect(0,0,w,h);ctx.fillStyle='#020308';ctx.fillRe
      ctx.beginPath();ctx.arc(q.x,q.y,Math.max(1,pt.size*scale),0,Math.PI*2);ctx.fill();
    });
  });
+ drawSolarEffects();
  ctx.globalAlpha=1;
+}
+function drawSolarEffects(){
+ const now=performance.now();
+ if(solarFlare){
+  const t=Math.min(1,(now-solarFlare.start)/solarFlare.duration),radius=solarFlare.maxRadius*t,p=screen(solarFlare.sun.x,solarFlare.sun.y),r=radius*scale;
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowColor='#ff9b35';ctx.shadowBlur=34;ctx.strokeStyle='#ffbd59';ctx.globalAlpha=.9*(1-t*.35);ctx.lineWidth=Math.max(5,solarFlare.sun.r*scale*.13);
+  ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.stroke();
+  ctx.shadowBlur=14;ctx.strokeStyle='#fff0ad';ctx.globalAlpha=.72*(1-t*.45);ctx.lineWidth=Math.max(2,solarFlare.sun.r*scale*.045);
+  ctx.beginPath();ctx.arc(p.x,p.y,Math.max(0,r-solarFlare.sun.r*scale*.35),0,Math.PI*2);ctx.stroke();ctx.restore();
+ }
+ objects.forEach(o=>{
+  if(!o.shieldUntil||o.shieldUntil<=now)return;
+  const remaining=Math.min(1,(o.shieldUntil-now)/2800),p=screen(o.x,o.y),r=o.r*scale;
+  ctx.save();ctx.translate(p.x,p.y);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.78*remaining;
+  ctx.shadowColor='#54cfff';ctx.shadowBlur=24*remaining;ctx.strokeStyle='#75dcff';ctx.lineWidth=Math.max(2,r*.045);
+  ctx.beginPath();ctx.ellipse(0,0,r*1.48,r*1.23,-.12,0,Math.PI*2);ctx.stroke();
+  ctx.globalAlpha=.34*remaining;ctx.strokeStyle='#d7f8ff';ctx.lineWidth=Math.max(1,r*.018);
+  ctx.beginPath();ctx.ellipse(0,0,r*1.62,r*1.34,.18,0,Math.PI*2);ctx.stroke();ctx.restore();
+ });
 }
 function drawDamage(o){
  const p=screen(o.x,o.y),r=o.r*scale,level=Math.min(3,o.damage||0);if(level<1)return;
@@ -375,7 +395,7 @@ function drawDamage(o){
 }
 function draw(){if(drawQueued)return;drawQueued=true;requestAnimationFrame(()=>{drawQueued=false;renderFrame()});}
 
-function updatePanel(){if(!selected)return;const isBlackHole=selected.name==='Black Hole',isPatricia=selected.name==='Patricia';document.getElementById('blackHoleSection').style.display=isBlackHole?'block':'none';document.getElementById('blackHoleControls').style.display=isBlackHole?'grid':'none';document.getElementById('patriciaSection').style.display=isPatricia?'block':'none';document.getElementById('patriciaControls').style.display=isPatricia?'grid':'none';document.getElementById('devourPlanet').classList.toggle('selected',devourMode);document.getElementById('objectInfo').textContent=`${selected.kind} · ${selected.awake?'Awake':'Asleep'} · ${selected.mode==='realistic'?'Realistic appearance':'Character appearance'} · Expression: ${selected.face}.`;document.getElementById('autoRotate').classList.toggle('selected',!!selected.autoRotate);document.getElementById('autoRotate').textContent=selected.autoRotate?'⟳ Auto rotate: On':'⟳ Auto rotate: Off';document.getElementById('rotationSpeed').textContent='Speed: '+(selected.rotationSpeed===0.9?'Fast':selected.rotationSpeed===0.18?'Slow':'Normal');document.getElementById('realistic').classList.toggle('selected',selected.mode==='realistic');document.getElementById('character').classList.toggle('selected',selected.mode==='character');document.getElementById('awaken').classList.toggle('selected',selected.awake);document.getElementById('sleep').classList.toggle('selected',!selected.awake);document.getElementById('awaken').textContent=selected.awake?'☀ Awakened':'☀ Awaken';document.getElementById('moveObject').classList.toggle('selected',moveMode);document.getElementById('resizeObject').classList.toggle('selected',resizeMode);document.getElementById('swallowObject').classList.toggle('selected',swallowMode);document.querySelectorAll('[data-expression]').forEach(b=>b.classList.toggle('selected',b.dataset.expression===selected.face));document.querySelectorAll('[data-direction]').forEach(b=>b.classList.toggle('selected',b.dataset.direction===(selected.direction||'forward')));}
+function updatePanel(){if(!selected)return;const isBlackHole=selected.name==='Black Hole',isPatricia=selected.name==='Patricia',isSun=selected.name==='Sun';document.getElementById('sunSection').style.display=isSun?'block':'none';document.getElementById('sunControls').style.display=isSun?'grid':'none';document.getElementById('solarFlare').disabled=!!solarFlare;document.getElementById('solarFlare').textContent=solarFlare?'☀ Solar flare in progress…':'☀ Send out solar flare';document.getElementById('blackHoleSection').style.display=isBlackHole?'block':'none';document.getElementById('blackHoleControls').style.display=isBlackHole?'grid':'none';document.getElementById('patriciaSection').style.display=isPatricia?'block':'none';document.getElementById('patriciaControls').style.display=isPatricia?'grid':'none';document.getElementById('devourPlanet').classList.toggle('selected',devourMode);document.getElementById('objectInfo').textContent=`${selected.kind} · ${selected.awake?'Awake':'Asleep'} · ${selected.mode==='realistic'?'Realistic appearance':'Character appearance'} · Expression: ${selected.face}.`;document.getElementById('autoRotate').classList.toggle('selected',!!selected.autoRotate);document.getElementById('autoRotate').textContent=selected.autoRotate?'⟳ Auto rotate: On':'⟳ Auto rotate: Off';document.getElementById('rotationSpeed').textContent='Speed: '+(selected.rotationSpeed===0.9?'Fast':selected.rotationSpeed===0.18?'Slow':'Normal');document.getElementById('realistic').classList.toggle('selected',selected.mode==='realistic');document.getElementById('character').classList.toggle('selected',selected.mode==='character');document.getElementById('awaken').classList.toggle('selected',selected.awake);document.getElementById('sleep').classList.toggle('selected',!selected.awake);document.getElementById('awaken').textContent=selected.awake?'☀ Awakened':'☀ Awaken';document.getElementById('moveObject').classList.toggle('selected',moveMode);document.getElementById('resizeObject').classList.toggle('selected',resizeMode);document.getElementById('swallowObject').classList.toggle('selected',swallowMode);document.querySelectorAll('[data-expression]').forEach(b=>b.classList.toggle('selected',b.dataset.expression===selected.face));document.querySelectorAll('[data-direction]').forEach(b=>b.classList.toggle('selected',b.dataset.direction===(selected.direction||'forward')));}
 function select(o){selected=o;document.getElementById('panel').classList.add('open');document.getElementById('objectName').textContent=o.name;updatePanel();draw()}
 function setMode(mode){if(!selected)return;selected.mode=mode;updatePanel();draw()}
 function setAwake(value){if(!selected)return;selected.awake=value;if(value&&!selected.face)selected.face='awake';updatePanel();draw()}
@@ -415,7 +435,7 @@ document.getElementById('explodeObject').onclick=()=>{
  explodePlanet(selected);
 };
 document.getElementById('pluckObject').onclick=()=>pluckPlanet(selected);
-document.getElementById('activateBlackHole').onclick=()=>activateBlackHole(selected);
+document.getElementById('activateBlackHole').onclick=()=>activateBlackHole(selected);document.getElementById('solarFlare').onclick=()=>launchSolarFlare(selected);
 document.getElementById('devourPlanet').onclick=()=>{
  if(!selected||selected.name!=='Patricia')return;
  devourMode=!devourMode;moveMode=false;resizeMode=false;swallowMode=false;
@@ -438,6 +458,36 @@ function devourPlanet(creature,target){
   creature.devouring=false;target.opacity=1;selected=creature;updatePanel();
   document.getElementById('status').textContent='PATRICIA DEVOURED '+target.name.toUpperCase();draw();
  }
+ requestAnimationFrame(frame);
+}
+function launchSolarFlare(sun){
+ if(!sun||sun.name!=='Sun'||!objects.includes(sun)||solarFlare)return;
+ moveMode=false;resizeMode=false;swallowMode=false;devourMode=false;
+ const targets=objects.filter(o=>o!==sun&&o.kind==='Planet');
+ const maxRadius=Math.max(700,...targets.map(o=>Math.hypot(o.x-sun.x,o.y-sun.y)+o.r))+350;
+ solarFlare={sun,start:performance.now(),duration:4200,maxRadius,hit:new Set()};
+ document.getElementById('solarFlare').disabled=true;
+ document.getElementById('status').textContent='SOLAR FLARE · CORONAL WAVE EXPANDING';
+ const frame=now=>{
+  if(!solarFlare)return;
+  const flare=solarFlare,t=Math.min(1,(now-flare.start)/flare.duration),radius=flare.maxRadius*t;
+  for(const planet of [...objects]){
+   if(planet===sun||planet.kind!=='Planet'||flare.hit.has(planet))continue;
+   const distance=Math.hypot(planet.x-sun.x,planet.y-sun.y);
+   if(distance<=radius+planet.r){
+    flare.hit.add(planet);
+    if(magneticallyProtected.has(planet.name)){
+     planet.shieldUntil=now+2800;
+     document.getElementById('status').textContent=planet.name.toUpperCase()+' MAGNETIC FIELD ACTIVATED';
+    }else explodePlanet(planet);
+   }
+  }
+  draw();
+  const shieldsActive=objects.some(o=>o.shieldUntil>now);
+  if(t<1||shieldsActive){requestAnimationFrame(frame);return;}
+  solarFlare=null;if(selected)updatePanel();
+  document.getElementById('status').textContent='SOLAR FLARE COMPLETE · '+flare.hit.size+' PLANETS IMPACTED';draw();
+ };
  requestAnimationFrame(frame);
 }
 function activateBlackHole(hole){
