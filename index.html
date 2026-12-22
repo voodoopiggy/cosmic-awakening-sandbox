@@ -814,7 +814,7 @@ document.getElementById('openCosmic').onclick=()=>{launcher.style.display='none'
 document.getElementById('openFish').onclick=()=>{launcher.style.display='none';space.style.display='none';document.querySelectorAll('.top,.hint,.bottom,.panel,.catalogue,.crash-panel').forEach(e=>e.style.display='none');fishGame.style.display='block';resizeFish();drawFish();};
 document.getElementById('fishHome').onclick=()=>{fishGame.style.display='none';launcher.style.display='flex';};
 const canvas=document.getElementById('fishCanvas'),ctx=canvas.getContext('2d');
-const species=[['Clownfish','🐠',1,20],['Goldfish','🐟',2,25],['Axolotl','🦎',2,25],['Blue tang','🐟',3,30],['Angelfish','🐠',4,36],['Pufferfish','🐡',5,42],['Lionfish','🐠',6,49],['Barracuda','🐟',7,57],['Great white shark','🦈',8,68],['Whale shark','🦈',9,82]];
+const species=[['Clownfish','🐠',1,20],['Goldfish','🐟',2,25],['Axolotl','🦎',2,25],['Blue tang','🐟',3,30],['Angelfish','🐠',4,36],['Pufferfish','🐡',5,42],['Lionfish','🐠',6,49],['Barracuda','🐟',7,57],['Great white shark','🦈',8,68],['Whale shark','🦈',9,82],['Blue whale','🐋',10,105],['The Bloop','👾',12,122]];
 let fish=[],cam={x:0,y:0,z:1},selected=null,drag=null,last=null,pan=null;
 const world={w:12000,h:9000};
 function resizeFish(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);drawFish();}
@@ -827,9 +827,27 @@ fish.forEach(f=>{const p=screen(f.x,f.y),r=f.r*cam.z;if(p.x<-r*2||p.x>innerWidth
 const prey=fish.some(other=>other!==f&&other.size<f.size&&Math.hypot(other.x-f.x,other.y-f.y)<f.r*2.7+other.r*1.15);
 const targetMouth=prey?1:0;f.mouth=(f.mouth||0)+(targetMouth-(f.mouth||0))*.24;
 ctx.save();ctx.translate(p.x,p.y);const fishAngle=f.angle||0;const facingLeft=Math.cos(fishAngle)<0;if(facingLeft)ctx.scale(-1,1);ctx.rotate(facingLeft?(fishAngle>0?fishAngle-Math.PI:fishAngle+Math.PI):fishAngle);
-const palette={'Clownfish':['#f28b35','#fff0d5'],'Goldfish':['#efa52d','#ffdb76'],'Blue tang':['#287fc4','#f1d84b'],'Angelfish':['#e5c96c','#f6f0d6'],'Pufferfish':['#d7b94e','#f3e4a3'],'Lionfish':['#bd6947','#f3d5ad'],'Barracuda':['#8babb5','#d7e8e9'],'Great white shark':['#829aa7','#e8eff0'],'Whale shark':['#426d91','#b8d2dc'],'Axolotl':['#e99dbb','#f8d9e6']};
+const palette={'Clownfish':['#f28b35','#fff0d5'],'Goldfish':['#efa52d','#ffdb76'],'Blue tang':['#287fc4','#f1d84b'],'Angelfish':['#e5c96c','#f6f0d6'],'Pufferfish':['#d7b94e','#f3e4a3'],'Lionfish':['#bd6947','#f3d5ad'],'Barracuda':['#8babb5','#d7e8e9'],'Great white shark':['#829aa7','#e8eff0'],'Whale shark':['#426d91','#b8d2dc'],'Blue whale':['#397da5','#a9d6e8'],'The Bloop':['#123f50','#55c4b8'],'Axolotl':['#e99dbb','#f8d9e6']};
 const colors=palette[f.name]||['#4ba6bd','#d9f4f5'];ctx.fillStyle=colors[0];ctx.strokeStyle='#092c40';ctx.lineWidth=Math.max(1,r*.055);ctx.lineJoin='round';ctx.lineCap='round';
-if(f.name==='Axolotl'){
+if(f.name==='Blue whale'){
+  // Long blue-grey whale body, broad tail flukes, pectoral fins and pleated underside.
+  ctx.fillStyle='#397da5';ctx.beginPath();ctx.moveTo(-r*.92,0);ctx.quadraticCurveTo(-r*.68,-r*.62,r*.12,-r*.58);ctx.quadraticCurveTo(r*.88,-r*.52,r*1.02,-r*.08);ctx.quadraticCurveTo(r*1.12,r*.28,r*.62,r*.48);ctx.quadraticCurveTo(-r*.18,r*.68,-r*.72,r*.34);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#397da5';ctx.beginPath();ctx.moveTo(-r*.82,0);ctx.quadraticCurveTo(-r*1.12,-r*.5,-r*1.48,-r*.55);ctx.quadraticCurveTo(-r*1.38,-r*.12,-r*1.52,r*.28);ctx.quadraticCurveTo(-r*1.08,r*.2,-r*.82,0);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#a9d6e8';ctx.beginPath();ctx.ellipse(r*.1,r*.27,r*.75,r*.25,0,0,Math.PI);ctx.fill();
+  ctx.fillStyle='#397da5';ctx.beginPath();ctx.moveTo(-r*.12,-r*.48);ctx.quadraticCurveTo(r*.05,-r*.8,r*.3,-r*.47);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#397da5';ctx.beginPath();ctx.moveTo(r*.05,r*.35);ctx.quadraticCurveTo(r*.28,r*.82,r*.68,r*.65);ctx.quadraticCurveTo(r*.52,r*.34,r*.05,r*.35);ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#d6edf4';ctx.lineWidth=Math.max(1,r*.025);for(let i=0;i<7;i++){ctx.beginPath();ctx.moveTo(r*(.35+i*.065),r*.22);ctx.quadraticCurveTo(r*(.28+i*.07),r*.36,r*(.4+i*.06),r*.47);ctx.stroke();}
+  ctx.fillStyle='#102b3a';ctx.beginPath();ctx.arc(r*.76,-r*.12,Math.max(2,r*.045),0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(r*.775,-r*.135,Math.max(.8,r*.016),0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#173f52';ctx.beginPath();ctx.moveTo(r*.88,r*.05);ctx.lineTo(r*(1.04+.12*f.mouth),r*.12);ctx.lineTo(r*.88,r*.18);ctx.closePath();ctx.fill();
+}else if(f.name==='The Bloop'){
+  // The Bloop: an enormous, mysterious abyssal creature with a hulking body and trailing tendrils.
+  ctx.fillStyle='#123f50';ctx.beginPath();ctx.moveTo(-r*.9,0);ctx.quadraticCurveTo(-r*.75,-r*.72,r*.05,-r*.62);ctx.quadraticCurveTo(r*.82,-r*.62,r*.96,-r*.12);ctx.quadraticCurveTo(r*1.08,r*.48,r*.28,r*.62);ctx.quadraticCurveTo(-r*.55,r*.72,-r*.9,0);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#1b6470';ctx.beginPath();ctx.moveTo(-r*.55,-r*.42);ctx.quadraticCurveTo(-r*.2,-r*.83,r*.42,-r*.42);ctx.quadraticCurveTo(r*.1,-r*.35,-r*.55,-r*.42);ctx.fill();
+  ctx.fillStyle='#0b3548';for(let i=0;i<4;i++){const x=-r*.58+i*r*.28;ctx.beginPath();ctx.moveTo(x,r*.35);ctx.bezierCurveTo(x-r*.25,r*.72,x+r*.28,r*.95,x-r*.12,r*1.28);ctx.lineWidth=Math.max(2,r*.11);ctx.strokeStyle='#1b6470';ctx.stroke();}
+  ctx.fillStyle='#1b6470';ctx.beginPath();ctx.moveTo(-r*.35,-r*.48);ctx.lineTo(-r*.62,-r*.98);ctx.lineTo(r*.02,-r*.56);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#8affdf';ctx.shadowColor='#50ffe0';ctx.shadowBlur=r*.2;ctx.beginPath();ctx.arc(r*.62,-r*.18,Math.max(3,r*.105),0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#061a25';ctx.beginPath();ctx.arc(r*.65,-r*.18,Math.max(1.5,r*.05),0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#020e18';ctx.beginPath();ctx.ellipse(r*.88,r*.18,r*.18,r*(.1+.13*f.mouth),0,0,Math.PI*2);ctx.fill();ctx.stroke();
+}else if(f.name==='Axolotl'){
   // Smooth, elongated axolotl silhouette with a broad flowing tail.
   ctx.fillStyle='#d98f82';ctx.beginPath();ctx.moveTo(-r*.38,-r*.22);ctx.quadraticCurveTo(-r*.92,-r*.28,-r*1.55,-r*.62);ctx.quadraticCurveTo(-r*1.38,-r*.12,-r*1.65,r*.12);ctx.quadraticCurveTo(-r*1.08,r*.2,-r*.48,r*.34);ctx.quadraticCurveTo(-r*.05,r*.62,r*.55,r*.42);ctx.quadraticCurveTo(r*1.08,r*.3,r*.98,0);ctx.quadraticCurveTo(r*1.05,-r*.42,r*.52,-r*.48);ctx.closePath();ctx.fill();ctx.stroke();
   // Soft lighter back and belly shading.
