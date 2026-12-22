@@ -811,7 +811,7 @@ addEventListener('resize',resize);resize();draw();
 (()=>{
 const launcher=document.getElementById('launcher'),fishGame=document.getElementById('fishGame'),space=document.getElementById('space');
 document.getElementById('openCosmic').onclick=()=>{launcher.style.display='none';fishGame.style.display='none';space.style.display='block';document.querySelectorAll('.top,.hint,.bottom,.panel,.catalogue,.crash-panel').forEach(e=>e.style.display='');};
-document.getElementById('openFish').onclick=()=>{location.href='fish-eat-fish-3d.html';};
+document.getElementById('openFish').onclick=()=>{launcher.style.display='none';space.style.display='none';document.querySelectorAll('.top,.hint,.bottom,.panel,.catalogue,.crash-panel').forEach(e=>e.style.display='none');fishGame.style.display='block';resizeFish();drawFish();};
 document.getElementById('fishHome').onclick=()=>{fishGame.style.display='none';launcher.style.display='flex';};
 const canvas=document.getElementById('fishCanvas'),ctx=canvas.getContext('2d');
 const species=[['Clownfish','🐠',1,20],['Goldfish','🐟',2,25],['Axolotl','🦎',2,25],['Blue tang','🐟',3,30],['Angelfish','🐠',4,36],['Pufferfish','🐡',5,42],['Lionfish','🐠',6,49],['Barracuda','🐟',7,57],['Great white shark','🦈',8,68],['Whale shark','🦈',9,82]];
