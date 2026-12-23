@@ -814,7 +814,7 @@ document.getElementById('openCosmic').onclick=()=>{launcher.style.display='none'
 document.getElementById('openFish').onclick=()=>{launcher.style.display='none';space.style.display='none';document.querySelectorAll('.top,.hint,.bottom,.panel,.catalogue,.crash-panel').forEach(e=>e.style.display='none');fishGame.style.display='block';resizeFish();drawFish();};
 document.getElementById('fishHome').onclick=()=>{fishGame.style.display='none';launcher.style.display='flex';};
 const canvas=document.getElementById('fishCanvas'),ctx=canvas.getContext('2d');
-const species=[['Clownfish','🐠',1,20],['Goldfish','🐟',2,25],['Axolotl','🦎',2,25],['Blue tang','🐟',3,30],['Angelfish','🐠',4,36],['Pufferfish','🐡',5,42],['Lionfish','🐠',6,49],['Barracuda','🐟',7,57],['Great white shark','🦈',8,68],['Whale shark','🦈',9,82],['Blue whale','🐋',10,105],['Loch Ness Monster','🐉',11,112],['Megalodon','🦈',12,128],['Kraken','🐙',13,145],['Leviathan','🐉',14,165],['The Bloop','👾',15,180]];
+const species=[['Clownfish','🐠',1,20],['Goldfish','🐟',2,25],['Axolotl','🦎',2,25],['Blue tang','🐟',3,30],['Angelfish','🐠',4,36],['Pufferfish','🐡',5,42],['Lionfish','🐠',6,49],['Barracuda','🐟',7,57],['Great white shark','🦈',8,68],['Whale shark','🦈',9,82],['Blue whale','🐋',10,105],['Loch Ness Monster','🐉',9.5,112],['Megalodon','🦈',9.3,128],['Kraken','🐙',13,145],['Leviathan','🐉',14,165],['The Bloop','👾',15,180]];
 let fish=[],cam={x:0,y:0,z:1},selected=null,drag=null,last=null,pan=null;
 const world={w:12000,h:9000};
 function resizeFish(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);drawFish();}
